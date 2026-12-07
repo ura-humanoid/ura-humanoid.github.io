@@ -523,8 +523,8 @@ body::before { background: var(--nav-bg); }
 .pill { background: var(--after); color: #fff; padding: 12px 24px; border-radius: 980px; font-size: 17px; text-decoration: none; transition: background .2s; }
 .pill:hover { background: color-mix(in srgb, var(--after) 88%, #000); }
 .more6 { color: var(--after); text-decoration: none; font-size: 17px; }
-.more6::after { content: " \203A"; }
-.more6:hover { text-decoration: underline; }
+a.more6::after { content: " \203A"; }
+a.more6:hover { text-decoration: underline; }
 .hero6 .authors { margin-top: 2rem; justify-items: center; }
 .hero6 .todo { justify-self: center; border-radius: 980px; font-size: 13px; padding: 4px 12px; background: transparent; }
 .hero6 .links { justify-content: center; margin-top: 0.8rem; gap: 0.5rem; }
@@ -674,6 +674,12 @@ pre.bib { border-radius: 18px; background: var(--surface); }
 html.rv6 .rv { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease6), transform 1s var(--ease6); }
 html.rv6 .rv.in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { html.rv6 .rv { opacity: 1; transform: none; transition: none; } .kicker.real::before { animation: none; } }
+
+/* phones: wide diagrams scroll sideways inside their card; say so */
+@media (max-width: 734px) {
+  .wavwrap > .diagram:first-child { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; }
+  .wavwrap > .diagram:first-child::before { content: "Swipe the diagram \2194"; display: block; position: sticky; left: 0; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+}
 </style>
 
 </head>
@@ -906,20 +912,20 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
           <path class="ix-bp" d="M985 240 C 985 300, 295 300, 295 196" marker-end="url(#ixb)"/>
           <text class="ix-bl" x="640" y="318" text-anchor="middle">Backprop the score through the imagination</text>
         </svg>
-        <svg class="imx-svg v" viewBox="0 0 360 700" aria-hidden="true">
+        <svg class="imx-svg v" viewBox="0 0 360 668" aria-hidden="true">
           <defs><marker id="ixa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ah"/></marker>
             <marker id="ixb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ahb"/></marker></defs>
           <g class="ix-n" data-n="0"><rect class="ix-box" x="60" y="10" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="46">Now</text><text class="ix-s" x="80" y="72">a logged state from the real robot</text></g>
           <g class="ix-n ix-act" data-n="1"><rect class="ix-box" x="60" y="132" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="168">Policy</text><text class="ix-s" x="80" y="194">picks an action · trainable</text></g>
           <g class="ix-n ix-wm" data-n="2"><rect class="ix-box" x="60" y="254" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="290">World model</text><text class="ix-s" x="80" y="316">predicts · frozen, differentiable</text></g>
           <g class="ix-n ix-im" data-n="3"><rect class="ix-box" x="60" y="376" width="290" height="160" rx="18"/><text class="ix-t" x="80" y="412">Imagined future</text><text class="ix-s ix-k" x="330" y="412" text-anchor="end">0 / 32</text><g class="ix-cells"></g></g>
-          <g class="ix-n ix-val" data-n="4"><text class="ix-s" x="60" y="572">Value</text><rect class="ix-track" x="110" y="562" width="240" height="12" rx="6"/><rect class="ix-fill" x="110" y="562" width="0" height="12" rx="6"/></g>
+          <g class="ix-n ix-val" data-n="4"><text class="ix-s" x="80" y="566">Value</text><rect class="ix-track" x="130" y="556" width="220" height="12" rx="6"/><rect class="ix-fill" x="130" y="556" width="0" height="12" rx="6"/></g>
           <path class="ix-ar" d="M205 100 V126" marker-end="url(#ixa2)"/>
           <path class="ix-ar" d="M205 222 V248" marker-end="url(#ixa2)"/>
           <path class="ix-ar" d="M205 344 V370" marker-end="url(#ixa2)"/>
-          <path class="ix-bp" d="M100 590 C 20 590, 22 175, 54 175" marker-end="url(#ixb2)"/>
-          <text class="ix-bl" x="205" y="630" text-anchor="middle">Backprop the score</text>
-          <text class="ix-bl" x="205" y="654" text-anchor="middle">through the imagination</text>
+          <path class="ix-bp" d="M70 562 C 14 562, 14 175, 54 175" marker-end="url(#ixb2)"/>
+          <text class="ix-bl" x="205" y="616" text-anchor="middle">Backprop the score</text>
+          <text class="ix-bl" x="205" y="640" text-anchor="middle">through the imagination</text>
         </svg>
         <p class="imx-foot">Off-the-shelf trackers (ScaleBFM, GEAR&#8209;SONIC) improve the same way.</p>
       </div>
@@ -1741,7 +1747,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
       const g = svg.querySelector(".ix-cells"), tall = svg.classList.contains("v");
       for (let i = 0; i < 32; i++) {
         const r = document.createElementNS(NS, "rect");
-        if (tall) { r.setAttribute("x", 80 + (i % 8) * 34); r.setAttribute("y", 432 + Math.floor(i / 8) * 22); r.setAttribute("width", 30); r.setAttribute("height", 18); }
+        if (tall) { r.setAttribute("x", 80 + (i % 8) * 32.5); r.setAttribute("y", 430 + Math.floor(i / 8) * 24); r.setAttribute("width", 27); r.setAttribute("height", 18); }
         else { r.setAttribute("x", 655 + i * 9.84); r.setAttribute("y", 138); r.setAttribute("width", 8.2); r.setAttribute("height", 34); }
         r.setAttribute("rx", 3); r.setAttribute("class", "ix-cell"); g.appendChild(r);
       }
