@@ -558,7 +558,7 @@ section.sec6.tight { padding-block: calc(var(--sec6) * 0.5); }
 .stats6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 36px 28px; margin-top: clamp(32px, 4vw, 56px);
   text-align: center; background: none; border: 0; }
 .stats6 > div { display: grid; gap: 8px; align-content: start; justify-items: center; }
-.stats6 b { font: 600 clamp(40px, 3.6vw + 16px, 72px)/1 var(--f-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stats6 b { white-space: nowrap; font: 600 clamp(40px, 3.6vw + 16px, 72px)/1 var(--f-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .stats6 b small { font-size: 0.42em; letter-spacing: -0.01em; margin-left: 0.12em; font-weight: 600; }
 .stats6 span { font-size: 15px; line-height: 1.4; color: var(--muted); max-width: 19em; }
 .hero6 .stats6 b { background: linear-gradient(120deg, var(--after), color-mix(in srgb, var(--after) 40%, var(--real))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -688,6 +688,42 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
 .ghostkey .g::before { background: #c3c8d0; opacity: .7; }
 .ghostkey .b::before { background: #ee6626; }
 .ghostkey .a::before { background: #1a8cff; }
+
+/* world model row: the clip and the error chart share one height; the caption sits under both */
+.imagwm-row { align-items: stretch; }
+.imagwm-row .wm-vid { margin: 0; display: flex; }
+.imagwm-row .wm-vid .frame { flex: 1; display: flex; align-items: center; background: #0f1a2b; }
+.imagwm-row .wm-vid video { width: 100%; height: auto; display: block; }
+.imagwm-row .chart { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 22px 24px; margin: 0; }
+.imagwm-row .chart svg { width: 100%; height: auto; }
+.imagwm-row .chart p { margin: 0; }
+.wm-cap { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 14px 0 0; max-width: 62em; }
+.wm-cap b { color: var(--ink); font-weight: 600; }
+
+/* math subscripts (a_t, s_t+1, pi_theta): small and low, never stretching the line */
+sub, sup { font-size: 0.62em; line-height: 0; position: relative; vertical-align: baseline; }
+sub { bottom: -0.28em; } sup { top: -0.5em; }
+.chip sub { font-size: 0.6em; }
+
+/* side-by-side boxes share top and bottom edges (wide screens; phones stack) */
+@media (min-width: 761px) {
+  /* real: 1280x720 next to 900x800 -> columns in proportion to aspect ratio, so both clips are the same height uncropped */
+  #real .grid2 { grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); align-items: start; }
+  #real .grid2 .frame { display: block; aspect-ratio: auto; height: auto; }
+  #real .grid2 .frame video { display: block; width: 100%; height: auto; }
+  .learn-body { align-items: stretch; }
+  .learn-side { display: flex; flex-direction: column; gap: 0.9rem; }
+  .learn-side > :nth-child(2) { margin-top: auto; }
+  .picker { align-items: stretch; }
+  .pick-grid { max-height: none; overflow: visible; grid-auto-rows: 1fr; align-content: stretch; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .pick-grid button { aspect-ratio: auto; }
+  .pick-grid button img { object-fit: contain; }
+}
+@media (min-width: 901px) {
+  .wavwrap { align-items: stretch; }
+  .wavwrap > .diagram:first-child { display: flex; flex-direction: column; justify-content: center; }
+  .maskbox { grid-template-rows: auto 1fr; }
+}
 </style>
 
 </head>
@@ -735,7 +771,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
   </figure>
   <div class="wrap6 stats6 rv" role="list">
     <div role="listitem"><b>5&ndash;10<small>min</small></b><span>of the robot's own rollouts per adaptation</span></div>
-    <div role="listitem"><b>&minus;5 to &minus;21<small>%</small></b><span>global tracking error on two real G1s, 12 settings</span></div>
+    <div role="listitem"><b>5&ndash;21<small>%</small></b><span>lower global tracking error on two real G1s, 12 settings</span></div>
     <div role="listitem"><b>2</b><span>off-the-shelf trackers improved: GEAR&#8209;SONIC and ScaleBFM&#8209;M</span></div>
     <div role="listitem"><b>61</b><span>humanoids in pretraining, ~8,000&nbsp;h of motion</span></div>
   </div>
@@ -758,7 +794,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
     <div class="frame dark tile">
       <video data-src="assets/video/real_g1_sprint_ghost.mp4" poster="assets/poster/real_g1_sprint_ghost.jpg" muted loop playsinline preload="none" aria-label="A real G1 sprint replayed from motion capture and recorded joints: grey reference, orange before adaptation (falls near the end), blue after URA (finishes)"></video></div>
     <p class="ghostkey" aria-hidden="true"><span class="g">Reference</span><span class="b">Before adaptation</span><span class="a">After URA</span></p>
-    <figcaption><span class="src real">Real robot data · rendered · 1×</span> <b>A sprint that peaks near 5&nbsp;m/s.</b> Both runs are a physical G1, replayed from motion capture and its recorded joints over the same reference. Before adaptation the robot lags behind and falls; after URA it finishes the sprint, with peak speed up from 75% to 90% of the reference.</figcaption>
+    <figcaption><span class="src real">Real robot data · rendered · 1×</span> <b>A sprint that peaks near 5&nbsp;m/s.</b> Both runs are a physical G1, replayed from motion capture and its recorded joints over the same reference. Before adaptation the robot lags behind and falls; after URA it finishes the sprint, peak speed 75%&nbsp;&rarr;&nbsp;90% of the reference.</figcaption>
   </figure>
   <div class="wrap6 grid2">
     <figure class="rv">
@@ -788,7 +824,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
   </figure>
   <div class="wrap6 stats6 rv">
     <div><b>&minus;21<small>%</small></b><span>global error on 10 held-out motions, for both trackers, after practising one continuous walk (aged G1)</span></div>
-    <div><b>&minus;5 to &minus;21<small>%</small></b><span>global error in all 12 hardware settings: 2 robots &times; 2 trackers &times; 3 practice sets</span></div>
+    <div><b>5&ndash;21<small>%</small></b><span>lower global error in all 12 hardware settings: 2 robots &times; 2 trackers &times; 3 practice sets</span></div>
     <div><b>&minus;69<small>%</small></b><span>global error on a hard dance after 4&nbsp;min of real rollouts</span></div>
   </div>
   <details class="wrap6 more6 rv">
@@ -923,8 +959,8 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
           <path class="ix-ar" d="M174 130 H209" marker-end="url(#ixa)"/>
           <path class="ix-ar" d="M379 130 H414" marker-end="url(#ixa)"/>
           <path class="ix-ar" d="M594 130 H629" marker-end="url(#ixa)"/>
-          <path class="ix-bp" d="M985 240 C 985 300, 295 300, 295 196" marker-end="url(#ixb)"/>
-          <text class="ix-bl" x="640" y="318" text-anchor="middle">Backprop the score through the imagination</text>
+          <path class="ix-bp" d="M975 236 V258 Q975 276 957 276 H313 Q295 276 295 258 V200" marker-end="url(#ixb)"/>
+          <text class="ix-bl" x="635" y="306" text-anchor="middle">Backprop the score through the imagination</text>
         </svg>
         <svg class="imx-svg v" viewBox="0 0 360 668" aria-hidden="true">
           <defs><marker id="ixa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ah"/></marker>
@@ -937,7 +973,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
           <path class="ix-ar" d="M205 100 V126" marker-end="url(#ixa2)"/>
           <path class="ix-ar" d="M205 222 V248" marker-end="url(#ixa2)"/>
           <path class="ix-ar" d="M205 344 V370" marker-end="url(#ixa2)"/>
-          <path class="ix-bp" d="M70 562 C 14 562, 14 175, 54 175" marker-end="url(#ixb2)"/>
+          <path class="ix-bp" d="M74 562 H42 Q24 562 24 544 V193 Q24 175 42 175 H54" marker-end="url(#ixb2)"/>
           <text class="ix-bl" x="205" y="616" text-anchor="middle">Backprop the score</text>
           <text class="ix-bl" x="205" y="640" text-anchor="middle">through the imagination</text>
         </svg>
@@ -954,16 +990,16 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
   </div>
   <div class="wrap6 rv">
 <div class="imagwm-row">
-    <figure>
-      <div class="frame dark">
+    <figure class="wm-vid">
+      <div class="frame dark tile">
         <video data-src="assets/video/wm_imagination_g1.mp4" poster="assets/poster/wm_imagination_g1.jpg" muted loop playsinline preload="none" aria-label="Real G1 walking (left), world-model prediction before calibration (orange, middle) and after calibration (blue, right)"></video></div>
-      <figcaption><span class="src real">Real robot data · rendered · 0.5×</span> <b>A real G1 walking</b> (encoders, IMU and motion capture, re-rendered), next to the world model's prediction before (orange) and after (blue) calibration on about 10&nbsp;minutes of the same robot's other walking. This clip was held out from calibration.</figcaption>
     </figure>
     <div class="chart" id="wm-chart">
       <svg viewBox="0 0 420 300" role="img" aria-label="Leg joint prediction error over 32 imagined steps: pretrained rises to 0.083 rad, calibrated to 0.022 rad"></svg>
       <p class="muted small">Mean over 6,385 held-out 32-step windows from 31 segments. Calibration was run offline on the recorded data.</p>
     </div>
   </div>
+  <p class="wm-cap"><span class="src real">Real robot data · rendered · 0.5×</span> <b>A real G1 walking</b> (encoders, IMU and motion capture, re-rendered), next to the world model's prediction before (orange) and after (blue) calibration on about 10&nbsp;minutes of the same robot's other walking. This clip was held out from calibration.</p>
 
   </div>
 </section>
@@ -1083,7 +1119,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
   <div class="wrap6 copy6 center head6">
     <p class="kicker rv">Pretraining</p>
     <h2 class="hx rv" id="h-bodies">One set of weights. <br>61 humanoids.</h2>
-    <p class="lede6 rv">3.2 to 85&nbsp;kg, 18 to 31 joints, zero-shot. Every robot completes the same dance.</p>
+    <p class="lede6 rv">3.2&ndash;85&nbsp;kg, 18&ndash;31 joints, zero-shot. Every robot completes the same dance.</p>
   </div>
   <figure class="wide6 rv">
     <div class="frame tile">
@@ -1789,6 +1825,7 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
         q.fill.setAttribute("width", (q.fw * 0.82 * v).toFixed(1));
         q.bp.style.strokeDashoffset = (q.L * (1 - b)).toFixed(1);
         q.bl.forEach(t => t.classList.toggle("on", b > 0.6));
+        q.bp.style.markerEnd = b > 0.97 ? "" : "none";
       });
     }
     if (reduce) { draw(1); return; }
