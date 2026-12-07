@@ -680,6 +680,14 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
   .wavwrap > .diagram:first-child { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; }
   .wavwrap > .diagram:first-child::before { content: "Swipe the diagram \2194"; display: block; position: sticky; left: 0; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
 }
+
+/* colour key under overlay (ghost) videos */
+.ghostkey { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.ghostkey span { display: inline-flex; align-items: center; gap: 8px; }
+.ghostkey span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+.ghostkey .g::before { background: #c3c8d0; opacity: .7; }
+.ghostkey .b::before { background: #ee6626; }
+.ghostkey .a::before { background: #1a8cff; }
 </style>
 
 </head>
@@ -745,6 +753,12 @@ html.rv6 .rv.in { opacity: 1; transform: none; }
     <div class="frame dark tile">
       <video data-src="assets/video/real_weakened_legs.mp4" poster="assets/poster/real_weakened_legs.jpg" muted loop playsinline preload="none" aria-label="Physical G1 with weakened legs: reference, healthy robot, weakened robot before and after two adaptation rounds"></video></div>
     <figcaption><span class="src real">Real robot · 1×</span> <b>Hip and knee gains weakened on a physical G1.</b> The pretrained tracker cannot hold the motion. Two adaptation rounds later, the same weak legs track it much like the healthy robot.</figcaption>
+  </figure>
+  <figure class="wrap6 rv" id="sprint">
+    <div class="frame dark tile">
+      <video data-src="assets/video/real_g1_sprint_ghost.mp4" poster="assets/poster/real_g1_sprint_ghost.jpg" muted loop playsinline preload="none" aria-label="A real G1 sprint replayed from motion capture and recorded joints: grey reference, orange before adaptation (falls near the end), blue after URA (finishes)"></video></div>
+    <p class="ghostkey" aria-hidden="true"><span class="g">Reference</span><span class="b">Before adaptation</span><span class="a">After URA</span></p>
+    <figcaption><span class="src real">Real robot data · rendered · 1×</span> <b>A sprint that peaks near 5&nbsp;m/s.</b> Both runs are a physical G1, replayed from motion capture and its recorded joints over the same reference. Before adaptation the robot lags behind and falls; after URA it finishes the sprint, with peak speed up from 75% to 90% of the reference.</figcaption>
   </figure>
   <div class="wrap6 grid2">
     <figure class="rv">
