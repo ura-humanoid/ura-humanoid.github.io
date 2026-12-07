@@ -724,6 +724,14 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   .wavwrap > .diagram:first-child { display: flex; flex-direction: column; justify-content: center; }
   .maskbox { grid-template-rows: auto 1fr; }
 }
+
+/* authors */
+.hero6 .authors { gap: 10px; max-width: 46em; margin-inline: auto; }
+.au-list { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink); text-wrap: balance; }
+.au { white-space: nowrap; }
+.aff-list { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: 13px; color: var(--muted); }
+.aff-list span { white-space: nowrap; }
+@media (max-width: 734px) { .au-list { font-size: 15px; } .aff-list { font-size: 12px; gap: 2px 12px; } }
 </style>
 
 </head>
@@ -753,8 +761,31 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
       <a class="more6" href="#real">See it on real robots</a>
     </div>
     <div class="authors rv">
-      <!-- AUTHORS: replace this placeholder with the author list, affiliations and equal-contribution marks -->
-      <p class="todo">Authors and affiliations to be added</p>
+      <p class="au-list">
+        <span class="au">Haozhe Jia<sup>1,2</sup></span>,
+        <span class="au">Yufan Zhou<sup>3</sup></span>,
+        <span class="au">Chunlin Peng<sup>1,4,5</sup></span>,
+        <span class="au">Youcheng Fan<sup>6</sup></span>,
+        <span class="au">Yuan Zhang<sup>2</sup></span>,
+        <span class="au">Boyu Yue<sup>7</sup></span>,
+        <span class="au">Haofei Lu<sup>8</sup></span>,
+        <span class="au">Chenghuai Lin<sup>1</sup></span>,
+        <span class="au">Ma Yuxuan<sup>1</sup></span>,
+        <span class="au">Xudong Xu<sup>1</sup></span>,
+        <span class="au">Jilong Wang<sup>1</sup></span>,
+        <span class="au">Li Yi<sup>8</sup></span>,
+        <span class="au">He Wang<sup>1</sup></span>
+      </p>
+      <p class="aff-list">
+        <span><sup>1</sup>Galbot</span>
+        <span><sup>2</sup>Shandong University</span>
+        <span><sup>3</sup>The University of Hong Kong</span>
+        <span><sup>4</sup>Beijing Zhongguancun Academy</span>
+        <span><sup>5</sup>Shanghai Jiao Tong University</span>
+        <span><sup>6</sup>HKUST (Guangzhou)</span>
+        <span><sup>7</sup>Beihang University</span>
+        <span><sup>8</sup>Tsinghua University</span>
+      </p>
     </div>
     <div class="links rv">
       <span class="btn" aria-disabled="true">Paper <span class="soon">soon</span></span>
@@ -1266,7 +1297,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <h2 class="hl6" id="h-bib">BibTeX</h2>
     <pre class="bib" id="bib">@inproceedings{ura,
   title     = {URA: Off-the-Shelf Universal Real-World Adaptation for Any Generalist Humanoid Tracker},
-  author    = {To be added},
+  author    = {Haozhe Jia and Yufan Zhou and Chunlin Peng and Youcheng Fan and Yuan Zhang and Boyu Yue and Haofei Lu and Chenghuai Lin and Ma Yuxuan and Xudong Xu and Jilong Wang and Li Yi and He Wang},
   booktitle = {To be added}
 }</pre>
     <button type="button" class="copy" id="copybib">Copy BibTeX</button>
