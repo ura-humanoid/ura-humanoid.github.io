@@ -732,6 +732,11 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
 .aff-list { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: 13px; color: var(--muted); }
 .aff-list span { white-space: nowrap; }
 @media (max-width: 734px) { .au-list { font-size: 15px; } .aff-list { font-size: 12px; gap: 2px 12px; } }
+
+/* puppet: wide clip on desktop, square re-render on phones (the hidden one never loads) */
+.puppet-s { display: none; }
+@media (max-width: 734px) { .puppet-w { display: none; } .puppet-s { display: block; } }
+#puppet figcaption { max-width: 60em; }
 </style>
 
 </head>
@@ -1173,6 +1178,29 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <div><b>56 <small>of</small> 61</b><span>robots do better than with separate world, value and action networks (LAFAN1)</span></div>
   </div>
 </section>
+
+<!-- ============================================================ PUPPET: one human input, many bodies (black) -->
+<div class="dark6">
+<section class="sec6" id="puppet" aria-labelledby="h-puppet">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Retarget-free</p>
+    <h2 class="hx rv" id="h-puppet">Pull the strings once. <br>Every robot dances.</h2>
+    <p class="lede6 rv">The same tracker, with one input for every body: a human's SMPL&#8209;X motion. Nothing is retargeted per robot before the policy sees it. One network turns one human performance into actions for 111 different bodies.</p>
+  </div>
+  <figure class="wide6 rv">
+    <div class="frame dark tile puppet-w">
+      <video data-src="assets/video/puppet_mdr111.mp4" poster="assets/poster/puppet_mdr111.jpg" muted loop playsinline preload="none" aria-label="A human dancer above six different humanoid robots, joined by strings at the head, wrists and ankles; every robot follows the same dance"></video></div>
+    <div class="frame dark tile puppet-s">
+      <video data-src="assets/video/puppet_mdr111_sq.mp4" poster="assets/poster/puppet_mdr111_sq.jpg" muted loop playsinline preload="none" aria-label="A human dancer above six different humanoid robots, joined by strings; every robot follows the same dance"></video></div>
+    <figcaption class="wrap6 center"><span class="src">Simulation · 1×</span> <b>One held-out LAFAN dance, six robots, one network.</b> Unitree H1, Fourier GR1, EngineAI PM01, Unitree G1, Booster T1 and Booster K1, each a closed-loop policy rollout in MuJoCo. Strings join the human's head, wrists and ankles to the same points on each robot. None falls; local keypoint error 4&ndash;9&nbsp;cm. Robots are spread out for viewing; the human is drawn larger.</figcaption>
+  </figure>
+  <div class="wrap6 stats6">
+    <div class="rv"><b>111</b><span>bodies in training, one set of weights</span></div>
+    <div class="rv"><b>0</b><span>per-robot retargeting steps in the policy's input</span></div>
+    <div class="rv"><b>90&ndash;93<small>%</small></b><span>of held-out LAFAN motions tracked without a fall, across the 61 real robot designs</span></div>
+  </div>
+</section>
+</div>
 
 <section class="sec6 band6" id="agile" aria-labelledby="h-agile">
   <div class="wrap6 copy6 center head6">
