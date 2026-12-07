@@ -1,3 +1,3 @@
 # URA project page
 
-Static project page for *URA: Off-the-Shelf Universal Real-World Adaptation for Any Generalist Humanoid Tracker*.
+Static project page for *URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes*.
