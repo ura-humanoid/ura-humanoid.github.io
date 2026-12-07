@@ -737,6 +737,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
 .puppet-s { display: none; }
 @media (max-width: 734px) { .puppet-w { display: none; } .puppet-s { display: block; } }
 #puppet figcaption { max-width: 60em; }
+.tblnote { font-size: 13px; color: var(--muted); margin: 10px 4px 0; }
 </style>
 
 </head>
@@ -760,7 +761,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <p class="kicker rv">URA</p>
     <h1 class="h-title rv">Keeps improving <br>after deployment.</h1>
     <p class="h-sub rv">Universal Real&#8209;World Adaptation for Humanoid Motion Tracking in Minutes</p>
-    <p class="lede6 rv">A few minutes of the robot's own motion and a pretrained world model next to it. Any off-the-shelf tracker then gets better on that exact body, without going back to a simulator.</p>
+    <p class="lede6 rv">A few minutes of the robot's own motion and a pretrained world model next to it. Off-the-shelf trackers that output joint targets then get better on that exact body, without going back to a simulator.</p>
     <div class="h-cta rv">
       <a class="pill" href="#film-sec">Watch the film</a>
       <a class="more6" href="#real">See it on real robots</a>
@@ -808,8 +809,8 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   <div class="wrap6 stats6 rv" role="list">
     <div role="listitem"><b>5&ndash;10<small>min</small></b><span>of the robot's own rollouts per adaptation</span></div>
     <div role="listitem"><b>5&ndash;21<small>%</small></b><span>lower global tracking error on two real G1s, 12 settings</span></div>
-    <div role="listitem"><b>2</b><span>off-the-shelf trackers improved: GEAR&#8209;SONIC and ScaleBFM&#8209;M</span></div>
-    <div role="listitem"><b>61</b><span>humanoids in pretraining, ~8,000&nbsp;h of motion</span></div>
+    <div role="listitem"><b>2</b><span>off-the-shelf trackers improved: GEAR&#8209;SONIC and ScaleBFM</span></div>
+    <div role="listitem"><b>61</b><span>humanoids in pretraining, ~8,000 robot-hours of motion</span></div>
   </div>
 </header>
 
@@ -854,17 +855,18 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   </figure>
   <div class="wrap6 stats6 rv">
     <div><b>&minus;21<small>%</small></b><span>global error on 10 held-out motions, for both trackers, after practising one continuous walk (aged G1)</span></div>
-    <div><b>5&ndash;21<small>%</small></b><span>lower global error in all 12 hardware settings: 2 robots &times; 2 trackers &times; 3 practice sets</span></div>
+    <div><b>5&ndash;21<small>%</small></b><span>lower global error in all 12 hardware settings: 2 robots &times; 2 trackers &times; 3 adaptation data sources</span></div>
     <div><b>&minus;69<small>%</small></b><span>global error on a hard dance after 4&nbsp;min of real rollouts</span></div>
   </div>
   <details class="wrap6 more6 rv">
     <summary>All 12 hardware settings</summary>
     <div class="tbl">
       <table>
-        <thead><tr><th>Robot · practice data</th><th>Tracker</th><th class="num">MPJPE (cm) ↓</th><th class="num">G-MPJPE (cm) ↓</th><th class="num">Joint MAE (rad) ↓</th></tr></thead>
+        <thead><tr><th>Robot · adaptation data</th><th>Policy</th><th class="num">MPJPE (cm) ↓</th><th class="num">G-MPJPE (cm) ↓</th><th class="num">Joint MAE (rad) ↓</th></tr></thead>
         <tbody id="realrows"></tbody>
       </table>
     </div>
+    <p class="tblnote">Each tracker adapts on ~5&ndash;10&nbsp;min of real rollouts and is evaluated on 10 held-out real motions. Last row (not held-out): a hard-dance specialist adapted and evaluated on that dance.</p>
   </details>
 </section>
 </div>
@@ -890,7 +892,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
           <p class="round-k"><span class="pill">One adaptation round</span><span class="muted">schematic</span></p>
           <ol class="round-steps" id="round-steps">
             <li data-p="0"><button type="button"><b>Try the motion on the robot</b><span>The robot runs its current policy; motion capture logs what it was told and what it did.</span><em>5&ndash;10 min of real rollouts</em><i class="bar"><i></i></i></button></li>
-            <li data-p="1"><button type="button"><b>Refit the world model</b><span>The world model, pretrained on 61 humanoids, learns how this body really moves.</span><em>2&ndash;13 min on one off-board RTX 5090</em><i class="bar"><i></i></i></button></li>
+            <li data-p="1"><button type="button"><b>Refit the world model</b><span>The world model, pretrained on 61 humanoids, learns how this body really moves.</span><em>2&ndash;13 min per ScaleBFM update round on one off-board RTX 5090</em><i class="bar"><i></i></i></button></li>
             <li data-p="2"><button type="button"><b>Rehearse in imagination</b><span>32-step rollouts inside the refit model; the gradient flows back into the policy.</span><em>no physics simulator</em><i class="bar"><i></i></i></button></li>
             <li data-p="3"><button type="button"><b>Send the new weights back</b><span>Same tracker, same architecture, better on this body. Then the next round.</span><em>3.2 ms per step on one CPU core</em><i class="bar"><i></i></i></button></li>
           </ol>
@@ -1037,13 +1039,13 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
 <section class="sec6 tight" aria-labelledby="h-eng">
   <div class="wrap6 copy6 center head6">
     <h2 class="hl6 rv" id="h-eng">It improves trackers we did not build.</h2>
-    <p class="lede6 rv">Simulated G1 with worn joints (hip and knee damping tripled, outside the pretraining range), all 2,500 HumanTracker clips.</p>
+    <p class="lede6 rv">Simulated G1 with worn joints (hip and knee damping tripled, outside the pretraining range), held-out HumanTracker clips.</p>
   </div>
   <div class="wrap6 eng6 rv">
 <div class="col chart" id="engine-chart">
     <div class="legend"><span><i style="background: var(--before)"></i>Zero-shot with worn joints</span><span><i style="background: var(--after)"></i>After adaptation in URA's world model</span></div>
-    <svg id="engsvg" viewBox="0 0 640 250" role="img" aria-label="HumanTracker success with worn joints. GEAR-SONIC 1.1 from 72.5% to 86.8%; ScaleBFM-M from 70.7% to 83.1%; URA actor from 58.8% to 82.1%; ScaleBFM-M with the world model frozen from 70.7% to 65.4%."></svg>
-    <p class="muted small">Success on all 2,500 clips after 400 adaptation clips (URA actor: 200 clips). With the world model frozen while ScaleBFM-M is updated, success falls instead, so the gain comes from the world model adapting to the unknown damping.</p>
+    <svg id="engsvg" viewBox="0 0 640 250" role="img" aria-label="HumanTracker success with worn joints. GEAR-SONIC from 72.5% to 86.8%; ScaleBFM from 70.7% to 83.6%; URA actor from 58.8% to 82.1%; ScaleBFM with the world model frozen from 70.7% to 65.4%."></svg>
+    <p class="muted small">Held-out success after ~10 min of adaptation rollouts (200 clips). With the world model frozen while ScaleBFM is updated, success falls to 65.4% instead, so the gain comes from the world model adapting to the unknown damping.</p>
   </div>
   </div>
 </section>
@@ -1082,7 +1084,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   </div>
   <div class="wrap6 stats6 rv">
     <div><b>&minus;38<small>%</small></b><span>world-model error on a worn G1 when pretrained on 61 humanoids instead of the G1 alone</span></div>
-    <div><b>31 <small>vs</small> 19</b><span>successful backflip adaptations out of 33, many-robot prior vs single-robot prior</span></div>
+    <div><b>31 <small>vs</small> 19</b><span>successful backflip adaptations out of 33 under high state-estimation noise (30 vs 28 under low), many-robot vs single-robot prior</span></div>
     <div><b>3.2<small>ms</small></b><span>per control step for the deployed policy on one CPU core</span></div>
   </div>
 </section>
@@ -1105,12 +1107,12 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
       <div class="learn-side">
         <div class="stages" id="learn-stages" role="radiogroup" aria-label="Amount of practice"></div>
         <p class="learn-note" id="learn-note" aria-live="polite"></p>
-        <p class="muted small">Practice time = motion length &times; attempts on the robot. The learning happens between attempts.</p>
+        <p class="muted small">In simulation. Practice time counts the motion the robot actually performed; learning happens between attempts.</p>
       </div>
     </div>
   </div>
   <div class="wrap6 copy6 center head6 sub6">
-    <h3 class="hl6 rv">Without the pretrained world model, <br>practice goes nowhere.</h3>
+    <h3 class="hl6 rv">Without a pretrained world model <br>calibrated on real rollouts, adaptation goes nowhere.</h3>
     <p class="lede6 small6 rv">Success while practising under a dynamics gap. Three seeds; line = mean, band = range for URA. Hover for values.</p>
   </div>
   <div class="wrap6 grid2 curves rv">
@@ -1167,7 +1169,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <div class="pick-grid" id="pick-grid" role="listbox" aria-label="Choose a humanoid"></div>
   </div>
   <div class="wrap6 stats6 rv">
-    <div><b>99.1<small>%</small></b><span>zero-shot success on BONES-SEED across the 61 robots</span></div>
+    <div><b>99.1<small>%</small></b><span>zero-shot success on In-House motions across the 61 robots</span></div>
     <div><b>96.8&ndash;98.0<small>%</small></b><span>on AMASS and 100STYLE</span></div>
     <div><b>56 <small>of</small> 61</b><span>robots do better than with separate world, value and action networks (LAFAN1)</span></div>
   </div>
@@ -1266,7 +1268,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <h2 class="hx rv" id="h-faq">What URA does not do. Yet.</h2>
   </div>
   <div class="wrap6 copy6 lim6 rv">
-    <div><b>Learning runs off-board, between rounds.</b><span>Each update takes 2&ndash;13&nbsp;min on one RTX 5090 while the robot waits; it does not learn while it moves.</span></div>
+    <div><b>Learning runs off-board, between rounds.</b><span>A ScaleBFM update round takes 2&ndash;13&nbsp;min on one RTX 5090 while the robot waits; it does not learn while it moves.</span></div>
     <div><b>Real gains are in global error.</b><span>World-frame tracking improves by 5&ndash;21%; local joint tracking changes less, sometimes slightly worse.</span></div>
     <div><b>Our real evaluation uses motion capture.</b><span>Without global localisation, URA can re-anchor the reference to the robot's own root and calibrate from onboard sensing only.</span></div>
     <div><b>Heavy unseen bodies are still hard.</b><span>TALOS and Atlas jogging reach only 3&ndash;8 successes out of 30.</span></div>
@@ -1277,9 +1279,9 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <details><summary>Isn't this just online system identification, as in RMA?</summary>
       <p>RMA-style adaptation estimates the dynamics from recent history while the policy's weights stay fixed. WAV does that too, but URA also updates the policy's weights from the new data. In our flip experiments, motions that fail every time before practice succeed after it.</p></details>
     <details><summary>Do I have to retrain my tracker or change its architecture?</summary>
-      <p>No. The world model talks to any tracker through 31 canonical joint slots. GEAR-SONIC and ScaleBFM-M are post-trained as they are; only their weights change.</p></details>
+      <p>No. The world model talks to any tracker through 31 canonical joint slots. GEAR-SONIC and ScaleBFM are post-trained as they are; only their weights change.</p></details>
     <details><summary>Does practising one motion make the others worse?</summary>
-      <p>A behaviour-cloning anchor keeps the rest of the repertoire. On real G1s, practising one continuous walk lowered global error on 10 other, held-out motions by 21%.</p></details>
+      <p>A behaviour-cloning anchor keeps the rest of the repertoire. On the aged G1, adapting on one continuous walk lowered global error on 10 other, held-out motions by 21% for both trackers (7% on the healthy G1).</p></details>
     <details><summary>What runs on the robot?</summary>
       <p>Only the policy: 3.2&nbsp;ms per step on one CPU core. The world model and value are used off-board during learning.</p></details>
   </div>
@@ -1311,9 +1313,7 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
     <details class="more6 abs">
       <summary>Abstract</summary>
       <div class="abs-in">
-<p>Generalist humanoid motion trackers are typically frozen once simulation training ends. In practice, however, a physical robot's actual dynamics parameters inevitably deviate from nominal simulation and continue to drift over time due to mechanical wear, joint friction, and actuator aging, causing a frozen tracker's performance to degrade after deployment and fail repeatedly on challenging motions.</p>
-<p>We introduce <b>URA</b> (Universal Real-World Adaptation), an off-the-shelf post-deployment learning framework that enables any generalist humanoid tracker to post-train and adapt directly on real hardware from just minutes of interaction. To make such rapid on-robot adaptation possible without privileged simulator inputs, we pretrain a unified <b>World&ndash;Action&ndash;Value (WAV)</b> sequence transformer that jointly predicts dynamics, value, and actions across about 8,000 hours of motion on 61 humanoids with diverse physical parameters. Retained after deployment, URA's pretrained world&ndash;value model rapidly calibrates to the robot's actual dynamics from minutes of real trajectories and post-trains policies through differentiable imagined rollouts, improving both URA's own actor and off-the-shelf generalist trackers such as GEAR-SONIC and ScaleBFM-M.</p>
-<p>On both a healthy and an aged physical Unitree G1, a few minutes of on-robot post-training reduce global tracking error on held-out motions by 5&ndash;21% for both trackers across 12 hardware settings. In simulation, the same adaptation turns aerial flips that fail zero-shot into consistent success, adapts to unseen humanoid bodies, and lifts GEAR-SONIC on a G1 with worn joints from 72.5% to 86.8% on 2,500 HumanTracker clips. As a byproduct, this pretraining also yields one zero-shot actor covering 61 training humanoids (99.1% success on BONES-SEED and 96.8&ndash;98.0% on AMASS and 100STYLE) and 97 unseen bodies.</p>
+<p>Humanoid motion trackers trained in simulation can lose accuracy on real hardware due to dynamics mismatches. We present <b>URA</b> (Universal Real-World Adaptation), which improves existing trackers from minutes of real experience without repeated simulator tuning. Our key idea is to retain dynamics knowledge acquired across humanoid embodiments as a reusable adaptation prior. URA builds on a privilege-free <b>World&ndash;Action&ndash;Value (WAV)</b> transformer pretrained across 61 humanoids to infer dynamics from proprioceptive history and robot physical descriptors. Limited real rollouts calibrate its world model, and differentiable imagined rollouts improve both its own actor and independently trained trackers, including GEAR-SONIC and ScaleBFM. On a healthy and an aged Unitree&nbsp;G1, 5&ndash;10 minutes of rollouts reduce global tracking error on held-out motions by 5&ndash;21% across all 12 settings. Even calibration on a single walk improves other motions, demonstrating that physical experience can benefit a broader motion repertoire. A challenging dance specialist also benefits: four minutes of rollouts reduce global tracking error by 69%, addressing a remaining deployment gap without returning to a physics simulator. In simulation, URA recovers failing aerial skills, adapts to unseen humanoids, and outperforms a single-robot world model. Together, these results demonstrate data-efficient real-world improvement of both generalist and specialist humanoid trackers.</p>
       </div>
     </details>
     <h2 class="hl6" id="h-bib">BibTeX</h2>
@@ -1377,10 +1377,10 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true;
   const chart = document.getElementById("engine-chart"); chart.appendChild(tip);
   const ENG = [
-    ["GEAR-SONIC 1.1", 72.5, 86.8, "400 clips; +14.3 points"],
-    ["ScaleBFM-M", 70.7, 83.1, "400 clips; peak 83.3% at 280 clips"],
+    ["GEAR-SONIC", 72.5, 86.8, "200 clips (~10 min); +14.3 points"],
+    ["ScaleBFM", 70.7, 83.6, "200 clips (~10 min)"],
     ["URA actor", 58.8, 82.1, "200 clips; 79.9% after a single clip"],
-    ["ScaleBFM-M, world model frozen", 70.7, 65.4, "400 clips; success falls"],
+    ["ScaleBFM, world model frozen", 70.7, 65.4, "world model frozen; success falls"],
   ];
   const svg = document.getElementById("engsvg");
   const x0 = 200, x1 = 610, lo = 50, hi = 100, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
@@ -1410,17 +1410,17 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
 
   // ---------------------------------------------------------------- real-robot table (URA PPT, backup slide B1)
   const real = [
-    ["Healthy G1 · single walk", "ScaleBFM-M", [3.70, 3.60], [51.5, 47.9], [0.098, 0.096]],
+    ["Healthy G1 · single walk", "ScaleBFM", [3.70, 3.60], [51.5, 47.9], [0.098, 0.096]],
     ["Healthy G1 · single walk", "GEAR-SONIC", [3.36, 3.28], [64.6, 59.8], [0.113, 0.111]],
-    ["Healthy G1 · LAFAN1", "ScaleBFM-M", [3.74, 3.75], [50.8, 41.4], [0.098, 0.098]],
+    ["Healthy G1 · LAFAN1", "ScaleBFM", [3.74, 3.75], [50.8, 41.4], [0.098, 0.098]],
     ["Healthy G1 · LAFAN1", "GEAR-SONIC", [3.53, 3.37], [61.6, 58.3], [0.116, 0.110]],
-    ["Healthy G1 · HumanTracker", "ScaleBFM-M", [3.73, 3.58], [49.0, 43.9], [0.098, 0.096]],
+    ["Healthy G1 · HumanTracker", "ScaleBFM", [3.73, 3.58], [49.0, 43.9], [0.098, 0.096]],
     ["Healthy G1 · HumanTracker", "GEAR-SONIC", [3.35, 3.35], [69.4, 58.2], [0.113, 0.108]],
-    ["Aged G1 · single walk", "ScaleBFM-M", [3.82, 4.14], [56.6, 44.5], [0.105, 0.107]],
+    ["Aged G1 · single walk", "ScaleBFM", [3.82, 4.14], [56.6, 44.5], [0.105, 0.107]],
     ["Aged G1 · single walk", "GEAR-SONIC", [4.11, 4.00], [94.8, 74.8], [0.134, 0.133]],
-    ["Aged G1 · LAFAN1", "ScaleBFM-M", [3.78, 3.60], [51.1, 44.8], [0.100, 0.096]],
+    ["Aged G1 · LAFAN1", "ScaleBFM", [3.78, 3.60], [51.1, 44.8], [0.100, 0.096]],
     ["Aged G1 · LAFAN1", "GEAR-SONIC", [4.21, 3.96], [90.9, 81.9], [0.137, 0.135]],
-    ["Aged G1 · HumanTracker", "ScaleBFM-M", [3.96, 3.56], [56.9, 48.6], [0.111, 0.100]],
+    ["Aged G1 · HumanTracker", "ScaleBFM", [3.96, 3.56], [56.9, 48.6], [0.111, 0.100]],
     ["Aged G1 · HumanTracker", "GEAR-SONIC", [4.23, 4.14], [81.0, 74.7], [0.138, 0.145]],
     ["Aged G1 · hard dance (4 min)", "Specialist", [4.87, 4.62], [149, 46.9], [0.127, 0.121]],
   ];
@@ -1581,15 +1581,14 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   const LEARN = {
     g1: { file: "g1_backflip", stages: [
       ["00", "Before practice", "", "Falls.", true],
-      ["05", "+0.7 min", "practice", "Lands the flip for the first time."],
-      ["10", "+1.3 min", "practice", "Lands · 8.7 cm mean error."],
-      ["20", "+2.6 min", "practice", "Lands · 6.8 cm mean error."],
-      ["30", "+3.9 min", "practice", "Lands · 6.3 cm mean error."]] },
+      ["10", "Under 1 min", "practice", "Lands the flip · 8.7 cm mean error."],
+      ["20", "Later", "practice", "Lands · 6.8 cm mean error."],
+      ["30", "End of practice", "practice", "Lands · 6.3 cm mean error."]] },
     n1: { file: "n1_dance", stages: [
       ["00", "Before practice", "", "Falls (never seen in pretraining).", true],
-      ["10", "+3.3 min", "practice", "Completes the dance · 8.2 cm mean error."],
-      ["20", "+6.7 min", "practice", "Completes the dance."],
-      ["30", "+10 min", "practice", "Completes the dance · 7.4 cm mean error."]] },
+      ["10", "Early", "practice", "Completes the dance · 8.2 cm mean error."],
+      ["20", "Later", "practice", "Completes the dance."],
+      ["30", "About 10 min", "practice", "Completes the dance · 7.4 cm mean error."]] },
   };
   const lv = document.getElementById("learn-vid"), lst = document.getElementById("learn-stages");
   const lnote = document.getElementById("learn-note"), llab = document.getElementById("learn-lab");
