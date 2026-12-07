@@ -10,9 +10,9 @@
 <meta name="description" content="URA adapts any generalist humanoid tracker on its own hardware from minutes of data, using a World-Action-Value model pretrained across 61 humanoids.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one reading column (~46rem) with wider media bands, real results first (on a dark stage band), then learning, method, bodies.
+/* Layout: one reading column (~46rem) with wider media bands, in the order of the 60 s film.
    Colour code shared by every figure: the paper's role colours (context grey, world-model amber, action blue);
    orange = before adaptation, blue = after adaptation / URA, green tag = filmed on a real robot. */
 :root {
@@ -351,130 +351,6 @@ h2 { max-width: 30ch; }
 .frame.dark > .tag.real { margin: 0.4rem 0.5rem; }
 pre.bib { white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* ==== v4 visual pass: one dark "capture stage" opening (hero + real hardware), editorial left edge, chapter numbers,
-        tinted method bands, card depth, large result numerals, quiet scroll reveal ==== */
-:root { --tint: #edf0f5; --r: 14px; --grad: linear-gradient(100deg, #8fbcff 0%, #6aa8ff 38%, #3fcda4 100%);
-  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 12px 30px -16px rgba(16, 24, 40, 0.28); --dotc: rgba(90, 100, 117, 0.16); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --tint: #131820; --dotc: rgba(154, 163, 179, 0.10);
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 36px -18px rgba(0, 0, 0, 0.75); } }
-:root[data-theme="dark"] { --tint: #131820; --dotc: rgba(154, 163, 179, 0.10); --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 36px -18px rgba(0, 0, 0, 0.75); }
-body { padding-block: 0; }
-.bleed, .band-tint, .band-foot {
-  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-
-/* nav: always on the stage colours, pill for the section in view */
-.nav { --bg: var(--stage-bg); --ink: var(--stage-ink); --muted: var(--stage-muted); --line: var(--stage-line); --after: #6aa8ff;
-  background: color-mix(in srgb, var(--stage-bg) 84%, transparent); border-bottom: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink); }
-body::before { background: var(--stage-bg); }
-.nav-in { gap: 0.15rem; padding-block: 0.5rem; }
-.nav a { padding: 0.3rem 0.7rem; border-radius: 999px; transition: background .2s, color .2s; }
-.nav a:hover { background: rgba(255, 255, 255, 0.06); }
-.nav a.on { color: var(--ink); background: rgba(255, 255, 255, 0.1); box-shadow: none; }
-.nav .brand { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; margin-right: 0.6rem; padding-left: 0; }
-
-/* the opening stage: glow + motion-capture dot ceiling */
-.band-hero { margin-top: 0; position: relative; isolation: isolate; overflow: clip; padding-bottom: 4.5rem; }
-.band-hero::before { content: ""; position: absolute; inset: 0 0 auto; height: min(100%, 62rem); z-index: -1; pointer-events: none;
-  background: radial-gradient(56rem 28rem at 8% -6%, rgba(106, 168, 255, 0.24), transparent 62%),
-              radial-gradient(44rem 26rem at 96% 4%, rgba(63, 205, 164, 0.15), transparent 62%),
-              radial-gradient(circle, rgba(255, 255, 255, 0.075) 1px, transparent 1.6px) 0 0 / 26px 26px;
-  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent); }
-.hero { padding-block: clamp(3rem, 2rem + 4vw, 6rem) 1rem; gap: 2.4rem; }
-.hero-top { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem 3.5rem; align-items: end; }
-@media (max-width: 980px) { .hero-top { grid-template-columns: minmax(0, 1fr); } }
-.hero-text { display: grid; gap: 1.35rem; min-width: 0; }
-.hero h1 { gap: 0.9rem; }
-.hero h1 .ura { font-size: clamp(4.4rem, 2rem + 10vw, 10rem); line-height: 0.82; letter-spacing: -0.035em; color: #6aa8ff;
-  background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-bottom: 0.04em; }
-.hero h1 .full { max-width: 30ch; }
-.hero .sub { max-width: 40rem; }
-.eyebrow.rec { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--ink); }
-.eyebrow.rec::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--real); animation: rec 2.2s ease-in-out infinite; }
-@keyframes rec { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--real) 55%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
-.hero .btn { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.14); transition: background .2s, border-color .2s; }
-.hero a.btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); }
-.hero .links a.btn:first-of-type { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
-.hero .links a.btn:first-of-type::before { content: ""; border-style: solid; border-width: 0.32em 0 0.32em 0.52em; border-color: transparent transparent transparent currentColor; }
-.hero .todo { background: transparent; border-color: color-mix(in srgb, var(--before) 60%, transparent); }
-.hero .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: none; border: 0; border-radius: 0; overflow: visible; }
-.hero .stat { background: none; padding: 1.1rem 0.4rem 1.1rem 1.1rem; border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
-.hero .stat b { font-size: clamp(1.4rem, 0.95rem + 1.15vw, 2.05rem); line-height: 1.08; letter-spacing: -0.02em; font-stretch: 100%; }
-.hero .stat span { font-size: 0.86rem; }
-.teaser .frame { border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 110px -40px rgba(106, 168, 255, 0.55); }
-.hero .callout { border: 0; background: none; padding: 0; font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.3rem); max-width: 48rem; color: var(--muted); font-family: var(--f-display); font-weight: 500; }
-.hero .callout b { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; }
-@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
-.hero-text > *, .hero .stats, .teaser, .hero .callout { animation: rise 0.9s cubic-bezier(.2, .7, .2, 1) both; }
-.hero-text > :nth-child(2) { animation-delay: .08s; } .hero-text > :nth-child(3) { animation-delay: .16s; }
-.hero-text > :nth-child(4), .hero-text > :nth-child(5) { animation-delay: .24s; } .hero .stats { animation-delay: .3s; }
-.teaser { animation-delay: .38s; } .hero .callout { animation-delay: .46s; }
-
-/* headings: one editorial left edge, chapter numbers */
-.wide > .col { margin-inline: 0; }
-.wide > .col.head { max-width: 52rem; }
-section { padding-block: 5.2rem 0.5rem; gap: 1.5rem; }
-h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.2rem); line-height: 1.04; letter-spacing: -0.025em; max-width: 21ch; font-weight: 750; }
-.head { gap: 0.9rem; }
-.head .lede { font-size: 1.12rem; color: var(--muted); max-width: 40rem; }
-.eyebrow { color: var(--muted); }
-.eyebrow .no { color: var(--ink); font-weight: 600; padding-right: 0.65rem; border-right: 1px solid var(--line); }
-.eyebrow:has(.no) { display: inline-flex; align-items: center; gap: 0.65rem; }
-.col.head h3 { font-size: 1.35rem; letter-spacing: -0.01em; }
-
-/* bands */
-.band-real { padding-block: 0.4rem 4.5rem; }
-.band-tint { background: var(--tint); margin-top: 5rem; padding-block: 0.4rem 5rem; border-block: 1px solid var(--line);
-  background-image: radial-gradient(circle, var(--dotc) 1px, transparent 1.5px); background-size: 26px 26px; }
-.band-tint + .band-tint, .band-tint + section { }
-.band-film { margin-top: 5rem; }
-.band-film .film .frame { border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 110px -40px rgba(63, 205, 164, 0.45); }
-.band-foot { --bg: var(--stage-bg); --ink: var(--stage-ink); --muted: var(--stage-muted); --line: var(--stage-line);
-  background: var(--bg); color: var(--muted); margin-top: 5rem; padding-block: 2.6rem 3rem; }
-.band-foot footer { padding-top: 0; }
-.band-foot b { color: var(--ink); }
-
-/* cards: rounder, lifted */
-.frame, .chart, .diagram, .step, .note, .tbl, details.fig, details.more, .faq details { border-radius: var(--r); }
-.chart, .diagram, .step, .note, details.fig, details.more, .faq details, .frame:not(.dark) { box-shadow: var(--shadow); }
-.band-real .frame { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 24px 60px -30px rgba(0, 0, 0, 0.9); }
-figcaption { font-size: 0.92rem; }
-.tag { border-radius: 999px; padding: 0.18rem 0.6rem; }
-.frame > .tag.real::before { content: ""; display: inline-block; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: #c8ffe9; margin-right: 0.4rem; vertical-align: 0.05em; }
-
-/* result numerals */
-.wide > .col.big { max-width: none; }
-.big { gap: 1rem; margin-top: 0.6rem; }
-.big > div { border-left: 0; border-top: 3px solid var(--real); padding: 1.1rem 1.2rem 1.2rem; background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); gap: 0.4rem; }
-.big.sim > div { border-top-color: var(--after); }
-.big b { font-size: clamp(2.1rem, 1.4rem + 2.2vw, 3.1rem); line-height: 1; letter-spacing: -0.03em; }
-.big.sim b { color: var(--after); }
-.band-real .big b { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.band-real .big > div { box-shadow: none; border: 1px solid var(--line); border-top: 3px solid var(--real); }
-.wide > details.col.more { max-width: none; }
-
-/* learning stepper / picker small touches */
-.learn-frame, .pick-frame { border-radius: var(--r); }
-.chip { transition: background .2s, color .2s, border-color .2s; }
-.chip:hover { border-color: var(--ink); }
-.pick-grid button { border-radius: 10px; }
-.faq details[open] summary { color: var(--after); }
-.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; font-family: var(--f-mono); color: var(--muted); font-size: 1.1rem; line-height: 1; }
-.faq details[open] summary::after { content: "\2212"; }
-ul.limits { list-style: none; padding: 0; counter-reset: lim; gap: 0.8rem; }
-ul.limits li { counter-increment: lim; position: relative; padding: 0.9rem 1rem 0.9rem 3.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
-ul.limits li::before { content: counter(lim, decimal-leading-zero); position: absolute; left: 1.1rem; top: 1.05rem; font-family: var(--f-mono); color: var(--before); font-weight: 600; font-size: 0.85rem; }
-
-/* scroll reveal (only when JS is on and motion is allowed) */
-html.rv-on .rv { opacity: 0; transform: translateY(18px); transition: opacity 0.75s ease, transform 0.75s cubic-bezier(.2, .7, .2, 1); }
-html.rv-on .rv.in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-text > *, .hero .stats, .teaser, .hero .callout, .eyebrow.rec::before { animation: none; }
-  html.rv-on .rv { opacity: 1; transform: none; transition: none; }
-}
-
 /* ==== v4: one adaptation round, animated (pinned and scroll-driven on wide screens, looping on phones) ==== */
 .round { position: relative; }
 .round-card { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: center;
@@ -573,6 +449,227 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
 .strip img { display: block; width: 100%; height: auto; }
 .rowlab { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); pointer-events: none; }
 .rowlab span { align-self: start; margin: 0.4rem 0 0 0.4rem; font-size: 0.68rem; padding: 0.1rem 0.5rem; }
+
+/* ==== v6: product-page look. Centred statements, generous space, full-bleed black chapters for real hardware,
+        rounded media tiles, scroll-told scenes that follow the 60 s film. Phone first: everything stacks at <735px. ==== */
+:root {
+  --bg: #ffffff; --surface: #f5f5f7; --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
+  --after: #0071e3; --after-soft: #e8f0fb; --before: #d4581c; --before-soft: #fbeadf; --real: #14955f;
+  --wm: #c98a00; --wm-fill: #fff4d6; --ctx: #86868b; --ctx-fill: #ededf0; --code: #f5f5f7;
+  --f-display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gx: max(20px, env(safe-area-inset-left, 0px)); --w6: 1180px; --copy6: 1000px; --r6: 28px;
+  --sec6: clamp(88px, 11vw, 160px); --ease6: cubic-bezier(.28, .11, .32, 1); --navh: 52px;
+  --nav-bg: rgba(251, 251, 253, 0.8);
+  --r: var(--r6); --rs: 14px; --shadow: none; --stage-bg: #000;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #000000; --surface: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+  --after: #2997ff; --after-soft: #0c2744; --before: #ff8a4c; --before-soft: #3a2214; --real: #30d158;
+  --wm: #ffcc4d; --wm-fill: #3a2e10; --ctx: #98989d; --ctx-fill: #2c2c2e; --code: #161617; --nav-bg: rgba(22, 22, 23, 0.8); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #000000; --surface: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+  --after: #2997ff; --after-soft: #0c2744; --before: #ff8a4c; --before-soft: #3a2214; --real: #30d158;
+  --wm: #ffcc4d; --wm-fill: #3a2e10; --ctx: #98989d; --ctx-fill: #2c2c2e; --code: #161617; --nav-bg: rgba(22, 22, 23, 0.8); color-scheme: dark; }
+body { padding: 0; font-family: var(--f-body); font-size: 17px; line-height: 1.47; letter-spacing: -0.011em; -webkit-font-smoothing: antialiased;
+  overflow-x: clip; background: var(--bg); color: var(--ink); }
+body::before { background: var(--nav-bg); }
+.wrap6 { width: min(var(--w6), calc(100% - 2 * var(--gx))); margin-inline: auto; }
+.wide6 { width: min(1480px, calc(100% - 2 * var(--gx))); margin-inline: auto; }
+.copy6 { width: min(var(--copy6), calc(100% - 2 * var(--gx))); }
+.center { text-align: center; margin-inline: auto; }
+.dark6 { --bg: #000000; --surface: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --after: #2997ff; --after-soft: #0c2744;
+  --before: #ff8a4c; --before-soft: #3a2214; --real: #30d158; background: #000; color: var(--ink); color-scheme: dark; }
+.band6 { background: var(--surface); }
+.band6 .chart, .band6 .round-card, .band6 .learn .stage[aria-checked="true"] { background: var(--bg); }
+
+/* nav: thin frosted bar, brand left, a blue pill on the right; phones keep only brand + pill */
+.nav { margin: 0; background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); color: var(--ink); }
+.nav-in { max-width: var(--w6); height: var(--navh); gap: 1.5rem; padding: 0 var(--gx); align-items: center; }
+.nav a { font-size: 12.5px; color: var(--ink); opacity: 0.78; padding: 0; border-radius: 0; background: none; letter-spacing: -0.01em; }
+.nav a:hover { opacity: 1; background: none; }
+.nav a.on { opacity: 1; background: none; box-shadow: none; }
+.nav .brand { font-family: var(--f-display); font-size: 21px; font-weight: 600; letter-spacing: -0.02em; opacity: 1; margin-right: auto;
+  background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--ink); }
+.nav .cta { background: var(--after); color: #fff; opacity: 1; padding: 5px 13px; border-radius: 980px; font-weight: 500; }
+.nav .cta:hover { background: color-mix(in srgb, var(--after) 88%, #000); }
+@media (max-width: 860px) { .nav-in a:not(.brand):not(.cta) { display: none; } }
+
+/* type */
+.kicker { font: 600 clamp(17px, 0.7vw + 13px, 22px)/1.2 var(--f-display); letter-spacing: -0.01em; color: var(--muted); margin: 0 0 0.5rem; }
+.kicker.real { color: var(--real); display: inline-flex; align-items: center; gap: 0.5rem; }
+.kicker.real::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--real); animation: rec 2.2s ease-in-out infinite; }
+@keyframes rec { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--real) 55%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
+.hx { font: 600 clamp(38px, 5.2vw + 8px, 80px)/1.05 var(--f-display); letter-spacing: -0.028em; margin: 0 0 0.35em; max-width: none; text-wrap: balance; }
+.hl6 { font: 600 clamp(28px, 2.6vw + 14px, 48px)/1.1 var(--f-display); letter-spacing: -0.02em; margin: 0 0 0.45em; max-width: none; text-wrap: balance; }
+.lede6 { font-size: clamp(17px, 0.5vw + 15px, 21px); line-height: 1.42; letter-spacing: 0.002em; color: var(--muted); max-width: 38em; margin-inline: auto; text-wrap: pretty; }
+.lede6.small6 { font-size: clamp(15px, 0.3vw + 14px, 17px); }
+.lede6 i { font-style: normal; color: var(--ink); }
+@media (max-width: 734px) { .hx br, .hl6 br, .h-title br, .st-text br { display: none; } }
+
+/* hero */
+.hero6 { padding-block: clamp(56px, 7vw, 104px) clamp(64px, 8vw, 120px); display: grid; gap: 0; }
+.hero6 .kicker { font-size: clamp(21px, 1vw + 16px, 28px); color: var(--ink); }
+.h-title { font: 600 clamp(46px, 6.2vw + 6px, 104px)/1.02 var(--f-display); letter-spacing: -0.035em; margin: 0.1em 0 0.3em;
+  background: linear-gradient(180deg, var(--ink) 40%, color-mix(in srgb, var(--ink) 62%, var(--after))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.h-sub { font: 600 clamp(17px, 0.8vw + 13px, 24px)/1.3 var(--f-display); letter-spacing: -0.012em; margin: 0 auto 0.8em; max-width: 30em; text-wrap: balance; }
+.h-cta { display: flex; flex-wrap: wrap; gap: 0.8rem 1.8rem; justify-content: center; align-items: center; margin-top: 1.8rem; }
+.pill { background: var(--after); color: #fff; padding: 12px 24px; border-radius: 980px; font-size: 17px; text-decoration: none; transition: background .2s; }
+.pill:hover { background: color-mix(in srgb, var(--after) 88%, #000); }
+.more6 { color: var(--after); text-decoration: none; font-size: 17px; }
+.more6::after { content: " \203A"; }
+.more6:hover { text-decoration: underline; }
+.hero6 .authors { margin-top: 2rem; justify-items: center; }
+.hero6 .todo { justify-self: center; border-radius: 980px; font-size: 13px; padding: 4px 12px; background: transparent; }
+.hero6 .links { justify-content: center; margin-top: 0.8rem; gap: 0.5rem; }
+.hero6 .btn { font-size: 13px; padding: 5px 12px; background: var(--surface); border: 0; }
+.hero6 .btn .soon { font-family: var(--f-body); font-size: 11px; }
+.h-media { margin-top: clamp(40px, 5vw, 72px); }
+
+/* media tiles */
+.tile { border-radius: var(--r6) !important; border: 0 !important; overflow: hidden; box-shadow: none !important; }
+@media (max-width: 734px) { :root { --r6: 18px; } }
+figure { gap: 14px; }
+figcaption { font-size: 14px; line-height: 1.45; color: var(--muted); max-width: 62em; }
+figcaption.center { text-align: center; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.src { color: var(--muted); }
+.src.real { color: var(--real); }
+.tag { border-radius: 980px; background: rgba(29, 29, 31, 0.62); backdrop-filter: blur(6px); font-family: var(--f-body); letter-spacing: 0.02em; text-transform: none; font-size: 11px; font-weight: 500; }
+.lab { border-radius: 980px; font-size: 12px; padding: 3px 10px; }
+.pairlab span, .trilab span, .rowlab span { border-radius: 980px; font-weight: 500; }
+
+/* sections */
+section.sec6 { padding-block: var(--sec6); display: grid; gap: 28px; scroll-margin-top: var(--navh); }
+section.sec6.tight { padding-block: calc(var(--sec6) * 0.5); }
+.head6 { margin-bottom: clamp(16px, 3vw, 40px); }
+.sub6 { margin-top: clamp(56px, 7vw, 110px); }
+.grid2 { gap: 20px; }
+.grid3 { gap: 20px; }
+.dark6 .sec6 { padding-block: var(--sec6); }
+
+/* stats: big numerals, no boxes */
+.stats6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 36px 28px; margin-top: clamp(32px, 4vw, 56px);
+  text-align: center; background: none; border: 0; }
+.stats6 > div { display: grid; gap: 8px; align-content: start; justify-items: center; }
+.stats6 b { font: 600 clamp(40px, 3.6vw + 16px, 72px)/1 var(--f-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stats6 b small { font-size: 0.42em; letter-spacing: -0.01em; margin-left: 0.12em; font-weight: 600; }
+.stats6 span { font-size: 15px; line-height: 1.4; color: var(--muted); max-width: 19em; }
+.hero6 .stats6 b { background: linear-gradient(120deg, var(--after), color-mix(in srgb, var(--after) 40%, var(--real))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.dark6 .stats6 b { color: #f5f5f7; }
+
+/* statements: a single question, very large, gradient ink */
+.statement { min-height: 62vh; display: grid; place-items: center; padding-block: clamp(64px, 10vw, 140px); }
+.st-text { font: 600 clamp(44px, 7vw + 6px, 112px)/1.02 var(--f-display); letter-spacing: -0.04em; text-align: center; margin: 0; text-wrap: balance;
+  background: linear-gradient(100deg, var(--ink) 25%, var(--after) 70%, color-mix(in srgb, var(--after) 50%, var(--real))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+/* details: centred link-style summary */
+details.more6 { background: none; border: 0; }
+details.more6 > summary { list-style: none; cursor: pointer; text-align: center; color: var(--after); font-size: 17px; padding: 8px; }
+details.more6 > summary::-webkit-details-marker { display: none; }
+details.more6 > summary::after { content: " \2304"; }
+details.more6[open] > summary::after { content: " \2303"; }
+details.more6 .tbl { border: 0; border-radius: 18px; background: var(--surface); margin-top: 12px; }
+details.more6.abs { margin-bottom: 3rem; }
+details.more6.abs > summary { text-align: left; padding-left: 0; }
+.abs-in { padding: 0.6rem 0 0; color: var(--muted); }
+
+/* how it works: the round card sits on the page grey */
+.round-card { background: var(--surface); border: 0; box-shadow: none; border-radius: var(--r6); }
+.round-k .pill { padding: 0.22rem 0.65rem; font-size: 0.72rem; color: var(--after); background: var(--after-soft); border-radius: 980px; }
+.round-steps b { font-family: var(--f-display); }
+
+/* step 3 up close: a scene that opens up and builds as you scroll (wide screens), plays itself on phones */
+.imx { position: relative; }
+.imx.pin { height: 320vh; }
+.imx-stage { position: relative; }
+.imx.pin .imx-stage { position: sticky; top: var(--navh); height: calc(100vh - var(--navh)); height: calc(100svh - var(--navh)); overflow: hidden; }
+.imx-card { display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--surface);
+  padding: clamp(28px, 4vw, 56px) var(--gx); width: min(var(--w6), calc(100% - 2 * var(--gx))); margin-inline: auto; border-radius: var(--r6); }
+.imx.pin .imx-card { position: absolute; inset: 0; width: auto; border-radius: 0;
+  clip-path: inset(var(--iy, 10%) var(--ix, 12%) var(--iy, 10%) var(--ix, 12%) round var(--ir, 28px)); }
+.imx-head { text-align: center; }
+.imx.pin .imx-head { opacity: var(--ho, 0); transform: translateY(calc((1 - var(--ho, 0)) * 16px)); }
+.imx-svg { display: block; width: min(1000px, 100%); height: auto; margin-top: clamp(20px, 3vw, 40px); }
+.imx.pin .imx-svg.h { max-height: calc(100svh - 360px); }
+.imx-svg.v { display: none; }
+.imx-foot { margin-top: 1.2rem; font-size: 15px; color: var(--muted); text-align: center; }
+@media (max-width: 734px) { .imx-svg.h { display: none; } .imx-svg.v { display: block; max-width: 360px; } }
+.imx-svg text { font-family: var(--f-body); fill: var(--ink); }
+.imx-svg .ix-t { font-family: var(--f-display); font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+.imx-svg .ix-s { font-size: 14px; fill: var(--muted); }
+.ix-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; transition: fill .5s var(--ease6), stroke .5s var(--ease6); }
+.ix-n { opacity: 0.18; transition: opacity .5s var(--ease6); }
+.ix-n.on { opacity: 1; }
+.ix-act.on .ix-box { stroke: var(--after); fill: var(--after-soft); }
+.ix-wm.on .ix-box { stroke: var(--wm); fill: var(--wm-fill); }
+.ix-im.on .ix-box { stroke: var(--after); }
+.ix-cell { fill: var(--line); }
+.ix-cell.on { fill: var(--after); }
+.ix-track { fill: var(--line); }
+.ix-fill { fill: var(--after); }
+.ix-ar { fill: none; stroke: var(--ctx); stroke-width: 1.6; }
+.ix-ah { fill: var(--ctx); }
+.ix-ahb { fill: var(--after); }
+.ix-bp { fill: none; stroke: var(--after); stroke-width: 3; stroke-linecap: round; }
+.imx-svg .ix-bl { font-family: var(--f-display); font-weight: 600; font-size: 17px; fill: var(--after); opacity: 0; transition: opacity .4s; }
+.imx-svg .ix-bl.on { opacity: 1; }
+
+/* world model, engine, WAV blocks on the product grid */
+.imagwm-row { gap: 20px; }
+.chart, .diagram, .note { border: 0; box-shadow: none; border-radius: 22px; background: var(--surface); }
+.eng6 .chart { max-width: 52rem; margin-inline: auto; }
+.wavctl { justify-content: center; }
+.chip { border-radius: 980px; border-color: var(--line); background: var(--bg); font-weight: 500; }
+.chip[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* learning */
+.learn { gap: 24px; }
+.learn-frame { background: #fff; }
+.tabs.center { justify-content: center; }
+.legend.center { justify-content: center; }
+.stages::before { background: var(--line); }
+
+/* picker, grids */
+.pick-grid button { border: 0; border-radius: 12px; background: #fff; }
+.pick-grid button[aria-selected="true"] { box-shadow: 0 0 0 2px var(--after); }
+.dgrid { gap: 16px; }
+.dgrid .frame { border-radius: 18px; }
+.ba { gap: 12px; }
+
+/* limits + FAQ */
+.lim6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+@media (max-width: 734px) { .lim6 { grid-template-columns: minmax(0, 1fr); } }
+.lim6 > div { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
+.lim6 b { font: 600 19px/1.3 var(--f-display); letter-spacing: -0.01em; }
+.lim6 span { color: var(--muted); font-size: 16px; }
+.faq { gap: 0; margin-top: clamp(40px, 5vw, 64px); }
+.faq details { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 1rem; padding: 20px 0; font: 600 clamp(17px, 0.5vw + 14px, 21px)/1.3 var(--f-display); letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-weight: 300; font-size: 1.4em; line-height: 0.8; color: var(--muted); transition: transform .3s var(--ease6); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 20px; font-size: 17px; color: var(--muted); }
+
+/* film + end card */
+.film .frame { background: #000; }
+.endcard { text-align: center; padding-top: clamp(80px, 10vw, 160px); }
+.end-ura { font: 700 clamp(96px, 16vw, 240px)/0.9 var(--f-display); letter-spacing: -0.05em; margin: 0;
+  background: linear-gradient(100deg, #8fc0ff 0%, #2997ff 45%, #30d158 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.end-line { margin-top: 1.2rem; color: var(--muted); font-size: clamp(17px, 0.6vw + 14px, 22px); }
+
+/* BibTeX + footer */
+pre.bib { border-radius: 18px; background: var(--surface); }
+.copy { border-radius: 980px; border: 0; background: var(--surface); padding: 8px 16px; margin-top: 12px; }
+.foot6 { background: var(--surface); color: var(--muted); font-size: 12px; padding-block: 18px 28px; border-top: 1px solid var(--line); }
+.foot6 b { color: var(--ink); font-weight: 500; }
+
+/* reveal: rise and fade once (no JS or reduced motion: shown as is) */
+html.rv6 .rv { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease6), transform 1s var(--ease6); }
+html.rv6 .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html.rv6 .rv { opacity: 1; transform: none; transition: none; } .kicker.real::before { animation: none; } }
 </style>
 
 </head>
@@ -581,95 +678,97 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
   <div class="nav-in">
     <a class="brand" href="#top">URA</a>
     <a href="#real">Real robots</a>
-    <a href="#learn">Watch it learn</a>
     <a href="#how">How it works</a>
+    <a href="#learn">Learning</a>
     <a href="#bodies">61 humanoids</a>
     <a href="#unseen">New bodies</a>
-    <a href="#faq">Limits &amp; FAQ</a>
-    <a href="#film-sec">60 s film</a>
-    <a href="#bibtex">BibTeX</a>
+    <a href="#faq">FAQ</a>
+    <a class="cta" href="#film-sec">Watch the film</a>
   </div>
 </nav>
 
-<!-- ============================================================ HERO + REAL ROBOTS (one dark stage band) -->
-<div class="band-real band-hero">
-<header class="wide hero" id="top">
-  <div class="hero-top">
-  <div class="hero-text">
-  <p class="eyebrow rec">Humanoid motion tracking · learning after deployment</p>
-  <h1><span class="ura">URA</span><span class="full">Off&#8209;the&#8209;Shelf Universal Real&#8209;World Adaptation for Any Generalist Humanoid Tracker</span></h1>
-  <p class="sub">A humanoid tracker stops improving once it leaves the simulator. URA keeps a pretrained world model next to the robot, so a few minutes of the robot's own motion are enough to keep making any off-the-shelf tracker better on that exact body.</p>
-  <div class="authors">
-    <!-- AUTHORS: replace this placeholder with the author list, affiliations and equal-contribution marks -->
-    <p class="todo">Authors and affiliations to be added</p>
+<!-- ============================================================ HERO -->
+<header class="hero6" id="top">
+  <div class="wrap6 copy6 center">
+    <p class="kicker rv">URA</p>
+    <h1 class="h-title rv">Keeps improving <br>after deployment.</h1>
+    <p class="h-sub rv">Off&#8209;the&#8209;Shelf Universal Real&#8209;World Adaptation for Any Generalist Humanoid Tracker</p>
+    <p class="lede6 rv">A few minutes of the robot's own motion and a pretrained world model next to it. Any off-the-shelf tracker then gets better on that exact body, without going back to a simulator.</p>
+    <div class="h-cta rv">
+      <a class="pill" href="#film-sec">Watch the film</a>
+      <a class="more6" href="#real">See it on real robots</a>
+    </div>
+    <div class="authors rv">
+      <!-- AUTHORS: replace this placeholder with the author list, affiliations and equal-contribution marks -->
+      <p class="todo">Authors and affiliations to be added</p>
+    </div>
+    <div class="links rv">
+      <span class="btn" aria-disabled="true">Paper <span class="soon">soon</span></span>
+      <span class="btn" aria-disabled="true">arXiv <span class="soon">soon</span></span>
+      <span class="btn" aria-disabled="true">Code <span class="soon">soon</span></span>
+      <a class="btn" href="#bibtex">BibTeX</a>
+    </div>
   </div>
-  <div class="links">
-    <span class="btn" aria-disabled="true">Paper <span class="soon">coming soon</span></span>
-    <span class="btn" aria-disabled="true">arXiv <span class="soon">coming soon</span></span>
-    <span class="btn" aria-disabled="true">Code <span class="soon">coming soon</span></span>
-    <a class="btn" href="#film-sec">60 s film</a>
-    <a class="btn" href="#bibtex">BibTeX</a>
-  </div>
-  </div>
-  <div class="stats" role="list">
-    <div class="stat" role="listitem"><b>5&ndash;10&nbsp;min</b><span>of the robot's own rollouts per adaptation</span></div>
-    <div class="stat" role="listitem"><b>&minus;5 to &minus;21%</b><span>global tracking error on two real G1s, 12 settings</span></div>
-    <div class="stat" role="listitem"><b>2 trackers</b><span>GEAR-SONIC and ScaleBFM-M improved without retraining in simulation</span></div>
-    <div class="stat" role="listitem"><b>61</b><span>humanoids in pretraining, ~8,000&nbsp;h of motion</span></div>
-  </div>
-  </div>
-  <figure class="teaser">
-    <div class="frame dark">
-      <video id="teaser" src="assets/video/real_g1_dodge.mp4" poster="assets/poster/real_g1_dodge.jpg" muted loop playsinline autoplay preload="auto" aria-label="Real Unitree G1 dodge step: reference, before adaptation (falls), after adaptation"></video><div class="trilab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
-    <figcaption><span class="src real">Real robot</span> <b>A real Unitree G1, before and after URA.</b> Left: the motion to track. Middle: the deployed policy falls. Right: the same policy after adapting on the robot's own data.</figcaption>
+  <figure class="wrap6 h-media rv">
+    <div class="frame dark tile">
+      <video id="teaser" src="assets/video/real_g1_dodge.mp4" poster="assets/poster/real_g1_dodge.jpg" muted loop playsinline autoplay preload="auto" aria-label="Real Unitree G1 dodge step: reference, before adaptation (falls), after adaptation"></video>
+      <div class="trilab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
+    <figcaption class="center"><span class="src real">Real robot</span> A real Unitree G1. The deployed policy falls; after adapting on the robot's own data, it holds the motion.</figcaption>
   </figure>
-  <p class="callout">Every result on this page uses <b>one pretrained model and one adaptation loop</b>. The trackers are used off the shelf and never go back to a simulator.</p>
+  <div class="wrap6 stats6 rv" role="list">
+    <div role="listitem"><b>5&ndash;10<small>min</small></b><span>of the robot's own rollouts per adaptation</span></div>
+    <div role="listitem"><b>&minus;5 to &minus;21<small>%</small></b><span>global tracking error on two real G1s, 12 settings</span></div>
+    <div role="listitem"><b>2</b><span>off-the-shelf trackers improved: GEAR&#8209;SONIC and ScaleBFM&#8209;M</span></div>
+    <div role="listitem"><b>61</b><span>humanoids in pretraining, ~8,000&nbsp;h of motion</span></div>
+  </div>
 </header>
 
-<section class="wide" id="real" aria-labelledby="h-real">
-  <div class="col head">
-    <p class="eyebrow real"><span class="no">01</span>Real hardware · motion capture at 300&nbsp;Hz</p>
-    <h2 id="h-real">Weakened, worn or loaded robots recover in minutes</h2>
+<!-- ============================================================ REAL ROBOTS (black) -->
+<div class="dark6">
+<section class="sec6" id="real" aria-labelledby="h-real">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker real rv">Real hardware</p>
+    <h2 class="hx rv" id="h-real">Weakened, worn or loaded. <br>Back on track in minutes.</h2>
+    <p class="lede6 rv">Physical robots, motion capture at 300&nbsp;Hz. The robot practises, an off-board GPU learns between rounds, and the same policy comes back better.</p>
   </div>
-  <figure>
-    <div class="frame dark">
+  <figure class="wrap6 rv">
+    <div class="frame dark tile">
       <video data-src="assets/video/real_weakened_legs.mp4" poster="assets/poster/real_weakened_legs.jpg" muted loop playsinline preload="none" aria-label="Physical G1 with weakened legs: reference, healthy robot, weakened robot before and after two adaptation rounds"></video></div>
     <figcaption><span class="src real">Real robot · 1×</span> <b>Hip and knee gains weakened on a physical G1.</b> The pretrained tracker cannot hold the motion. Two adaptation rounds later, the same weak legs track it much like the healthy robot.</figcaption>
   </figure>
-  <div class="grid2">
-    <figure>
-      <div class="frame dark">
+  <div class="wrap6 grid2">
+    <figure class="rv">
+      <div class="frame dark tile">
         <video data-src="assets/video/real_calibration_round.mp4" poster="assets/poster/real_calibration_round.jpg" muted loop playsinline preload="none" aria-label="One adaptation round on the weakened G1, with a real-time clock"></video></div>
-      <figcaption><span class="src real">Real robot · speed shown in clip</span> <b>What one round looks like.</b> The robot practises, waits while an off-board GPU learns from what it just recorded, and then runs the updated policy.</figcaption>
+      <figcaption><span class="src real">Real robot · speed shown in clip</span> <b>What one round looks like.</b> The robot practises, waits while an off-board GPU learns from what it just recorded, then runs the updated policy.</figcaption>
     </figure>
-    <figure>
-      <div class="frame dark">
+    <figure class="rv">
+      <div class="frame dark tile">
         <video data-src="assets/video/real_headload_walk.mp4" poster="assets/poster/real_headload_walk.jpg" muted loop playsinline preload="none" aria-label="G1 walking with an added head load, before and after URA adaptation"></video>
         <div class="pairlab"><span class="b">Before</span><span class="a">After URA</span></div></div>
       <figcaption><span class="src real">Real robot · 1×</span> <b>A heavy head.</b> Walking with an added head load, aligned at the first footfall.</figcaption>
     </figure>
   </div>
-  <div class="grid-et1">
-  <figure>
-    <div class="frame dark">
-      <video data-src="assets/video/real_et1_dance.mp4" poster="assets/poster/real_et1_dance.jpg" muted loop playsinline preload="none" aria-label="Galbot ET1 dance: reference, before and after adaptation"></video><div class="trilab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
+  <figure class="wrap6 rv">
+    <div class="frame dark tile">
+      <video data-src="assets/video/real_et1_dance.mp4" poster="assets/poster/real_et1_dance.jpg" muted loop playsinline preload="none" aria-label="Galbot ET1 dance: reference, before and after adaptation"></video>
+      <div class="trilab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
     <figcaption><span class="src real">Real robot</span> <b>A different robot, Galbot ET1.</b> Reference, before and after adaptation.</figcaption>
   </figure>
-  </div>
-  <figure class="strips">
+  <figure class="wrap6 strips rv">
     <div class="strips-row">
       <div class="strip"><img src="assets/img/real_strip_dance.jpg" alt="A hard dance on the aged G1. Rows: reference, before adaptation, after adaptation." loading="lazy" width="842" height="623"><div class="rowlab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
       <div class="strip"><img src="assets/img/real_strip_backflip.jpg" alt="A backflip on a real G1. Rows: reference, before adaptation, after adaptation." loading="lazy" width="983" height="623"><div class="rowlab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
     </div>
     <figcaption><span class="src real">Real robot</span> <b>Specialist policies too.</b> A hard dance on the aged G1 (149 &rarr; 46.9&nbsp;cm global error after 4&nbsp;min of rollouts) and a backflip on a real G1. Top row of each: the reference motion.</figcaption>
   </figure>
-  <div class="col big">
-    <div><b>&minus;21%</b><span>global error on 10 held-out motions, for both trackers, after practising one continuous walk (aged G1)</span></div>
-    <div><b>&minus;5 to &minus;21%</b><span>global error in all 12 hardware settings: 2 robots &times; 2 trackers &times; 3 practice sets</span></div>
-    <div><b>&minus;69%</b><span>global error on a hard dance after 4&nbsp;min of real rollouts</span></div>
+  <div class="wrap6 stats6 rv">
+    <div><b>&minus;21<small>%</small></b><span>global error on 10 held-out motions, for both trackers, after practising one continuous walk (aged G1)</span></div>
+    <div><b>&minus;5 to &minus;21<small>%</small></b><span>global error in all 12 hardware settings: 2 robots &times; 2 trackers &times; 3 practice sets</span></div>
+    <div><b>&minus;69<small>%</small></b><span>global error on a hard dance after 4&nbsp;min of real rollouts</span></div>
   </div>
-  <details class="col more">
-    <summary>All 12 hardware settings (motion capture at 300&nbsp;Hz)</summary>
+  <details class="wrap6 more6 rv">
+    <summary>All 12 hardware settings</summary>
     <div class="tbl">
       <table>
         <thead><tr><th>Robot · practice data</th><th>Tracker</th><th class="num">MPJPE (cm) ↓</th><th class="num">G-MPJPE (cm) ↓</th><th class="num">Joint MAE (rad) ↓</th></tr></thead>
@@ -680,70 +779,19 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
 </section>
 </div>
 
-<!-- ============================================================ WATCH IT LEARN -->
-<section class="wide" id="learn" aria-labelledby="h-learn">
-  <div class="col head">
-    <p class="eyebrow sim"><span class="no">02</span>Simulation · learning over time</p>
-    <h2 id="h-learn">Watch it learn, minute by minute</h2>
-    <p class="lede">Pick a robot, then step through its practice. Each step is the policy after that much practice on the robot.</p>
-  </div>
-  <div class="learn">
-    <div class="tabs" role="tablist" aria-label="Robot">
-      <button type="button" class="chip" role="tab" data-run="g1" aria-selected="true">Unitree G1 · backflip</button>
-      <button type="button" class="chip" role="tab" data-run="n1" aria-selected="false">Fourier N1 · dance <span class="soft">(never seen)</span></button>
-    </div>
-    <div class="learn-body">
-      <div class="frame learn-frame"><span class="tag">Simulation</span><span class="lab" id="learn-lab"></span>
-        <video id="learn-vid" muted loop playsinline preload="metadata" aria-label="Policy after the selected amount of practice"></video></div>
-      <div class="learn-side">
-        <div class="stages" id="learn-stages" role="radiogroup" aria-label="Amount of practice"></div>
-        <p class="learn-note" id="learn-note" aria-live="polite"></p>
-        <p class="muted small">Practice time = motion length &times; attempts on the robot. The learning happens between attempts.</p>
-      </div>
-    </div>
-  </div>
-  <div class="col head">
-    <h3>Without the pretrained world model, practice goes nowhere</h3>
-    <p class="muted small">Success while practising under a dynamics gap. Three seeds; line = mean, band = range for URA. Hover for values.</p>
-  </div>
-  <div class="grid2 curves">
-    <div class="chart" id="curve-g1"><svg viewBox="0 0 520 260" role="img" aria-label="G1 backflip success over practice minutes"></svg></div>
-    <div class="chart" id="curve-n1"><svg viewBox="0 0 520 260" role="img" aria-label="N1 jog success over practice minutes"></svg></div>
-  </div>
-  <div class="legend col" id="curve-legend"></div>
-  <div class="grid3">
-    <figure>
-      <div class="frame"><span class="tag">Simulation</span>
-        <video data-src="assets/video/flip_h1_back.mp4" poster="assets/poster/flip_h1_back.jpg" muted loop playsinline preload="none" aria-label="Unitree H1 backflip before and after adaptation"></video>
-        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
-      <figcaption><b>Unitree H1 · backflip</b></figcaption>
-    </figure>
-    <figure>
-      <div class="frame"><span class="tag">Simulation</span>
-        <video data-src="assets/video/flip_pm01_back.mp4" poster="assets/poster/flip_pm01_back.jpg" muted loop playsinline preload="none" aria-label="EngineAI PM01 backflip before and after adaptation"></video>
-        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
-      <figcaption><b>EngineAI PM01 · backflip</b></figcaption>
-    </figure>
-    <figure>
-      <div class="ba">
-        <div class="frame"><span class="lab b">Before</span><span class="tag">Sim</span>
-          <video data-src="assets/video/g1_360flip_before.mp4" poster="assets/poster/g1_360flip_before.jpg" muted loop playsinline preload="none" aria-label="Unitree G1 360 degree flip before adaptation: the robot falls"></video></div>
-        <div class="frame after"><span class="lab a">After</span><span class="tag">Sim</span>
-          <video data-src="assets/video/g1_360flip_after.mp4" poster="assets/poster/g1_360flip_after.jpg" muted loop playsinline preload="none" aria-label="Unitree G1 360 degree flip after adaptation: the robot lands"></video></div>
-      </div>
-      <figcaption><b>Unitree G1 · 360° flip</b></figcaption>
-    </figure>
-  </div>
-  <p class="col muted small">Seven flip&ndash;robot pairs that fail completely before practice (G1, H1, PM01, ET1) all end up succeeding consistently, across three seeds.</p>
+<!-- ============================================================ STATEMENT -->
+<section class="statement" aria-label="How does URA adapt in minutes?">
+  <p class="wrap6 st-text rv">How does URA adapt <br>in minutes?</p>
 </section>
 
 <!-- ============================================================ HOW IT WORKS -->
-<div class="band-tint">
-<section class="wide" id="how" aria-labelledby="h-how">
-  <div class="col head">
-    <p class="eyebrow"><span class="no">03</span>How it works · real data and simulation</p>
-    <h2 id="h-how">Practise on the robot, improve in imagination</h2>
+<section class="sec6 tight" id="how" aria-labelledby="h-how">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">How it works</p>
+    <h2 class="hx rv" id="h-how">A three-step loop. <br>No simulator.</h2>
+    <p class="lede6 rv">Only minutes of the robot's own data, then repeat.</p>
   </div>
+  <div class="wrap6">
   <!-- v4: one adaptation round, animated (scroll-driven on wide screens, auto-playing loop on phones; reduced motion shows the end state) -->
   <div class="round" id="round">
     <div class="round-stage">
@@ -828,11 +876,60 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
     </div>
   </div>
 
-  <div class="col head">
-    <h3>What the world model imagines, before and after meeting the robot</h3>
-    <p class="muted small">Same start state, same motor commands, 32 steps of pure prediction. The grey ghost is what the real robot actually did.</p>
   </div>
-  <div class="imagwm-row">
+</section>
+
+<section class="sec6 tight" id="imagine" aria-labelledby="h-imagine">
+  <div class="imx" id="imx">
+    <div class="imx-stage">
+      <div class="imx-card" id="imx-card">
+        <div class="imx-head">
+          <p class="kicker">Step 3, up close</p>
+          <h2 class="hx" id="h-imagine">Improve the policy <br>by imagining.</h2>
+          <p class="lede6">Imagine 32 steps, score them with the value, and backprop the score into the policy.</p>
+        </div>
+        <svg class="imx-svg h" viewBox="0 0 1000 330" aria-hidden="true">
+          <defs><marker id="ixa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ah"/></marker>
+            <marker id="ixb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ahb"/></marker></defs>
+          <g class="ix-n" data-n="0"><rect class="ix-box" x="10" y="70" width="160" height="120" rx="18"/><text class="ix-t" x="30" y="112">Now</text><text class="ix-s" x="30" y="138">a logged state</text><text class="ix-s" x="30" y="158">from the real robot</text></g>
+          <g class="ix-n ix-act" data-n="1"><rect class="ix-box" x="215" y="70" width="160" height="120" rx="18"/><text class="ix-t" x="235" y="112">Policy</text><text class="ix-s" x="235" y="138">picks an action</text><text class="ix-s" x="235" y="158">trainable</text></g>
+          <g class="ix-n ix-wm" data-n="2"><rect class="ix-box" x="420" y="70" width="170" height="120" rx="18"/><text class="ix-t" x="440" y="112">World model</text><text class="ix-s" x="440" y="138">predicts what happens</text><text class="ix-s" x="440" y="158">frozen, differentiable</text></g>
+          <g class="ix-n ix-im" data-n="3"><rect class="ix-box" x="635" y="70" width="355" height="120" rx="18"/><text class="ix-t" x="655" y="112">Imagined future</text><text class="ix-s ix-k" x="970" y="112" text-anchor="end">0 / 32</text><g class="ix-cells"></g></g>
+          <g class="ix-n ix-val" data-n="4"><text class="ix-s" x="655" y="226">Value</text><rect class="ix-track" x="705" y="216" width="285" height="12" rx="6"/><rect class="ix-fill" x="705" y="216" width="0" height="12" rx="6"/></g>
+          <path class="ix-ar" d="M174 130 H209" marker-end="url(#ixa)"/>
+          <path class="ix-ar" d="M379 130 H414" marker-end="url(#ixa)"/>
+          <path class="ix-ar" d="M594 130 H629" marker-end="url(#ixa)"/>
+          <path class="ix-bp" d="M985 240 C 985 300, 295 300, 295 196" marker-end="url(#ixb)"/>
+          <text class="ix-bl" x="640" y="318" text-anchor="middle">Backprop the score through the imagination</text>
+        </svg>
+        <svg class="imx-svg v" viewBox="0 0 360 700" aria-hidden="true">
+          <defs><marker id="ixa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ah"/></marker>
+            <marker id="ixb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ahb"/></marker></defs>
+          <g class="ix-n" data-n="0"><rect class="ix-box" x="60" y="10" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="46">Now</text><text class="ix-s" x="80" y="72">a logged state from the real robot</text></g>
+          <g class="ix-n ix-act" data-n="1"><rect class="ix-box" x="60" y="132" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="168">Policy</text><text class="ix-s" x="80" y="194">picks an action · trainable</text></g>
+          <g class="ix-n ix-wm" data-n="2"><rect class="ix-box" x="60" y="254" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="290">World model</text><text class="ix-s" x="80" y="316">predicts · frozen, differentiable</text></g>
+          <g class="ix-n ix-im" data-n="3"><rect class="ix-box" x="60" y="376" width="290" height="160" rx="18"/><text class="ix-t" x="80" y="412">Imagined future</text><text class="ix-s ix-k" x="330" y="412" text-anchor="end">0 / 32</text><g class="ix-cells"></g></g>
+          <g class="ix-n ix-val" data-n="4"><text class="ix-s" x="60" y="572">Value</text><rect class="ix-track" x="110" y="562" width="240" height="12" rx="6"/><rect class="ix-fill" x="110" y="562" width="0" height="12" rx="6"/></g>
+          <path class="ix-ar" d="M205 100 V126" marker-end="url(#ixa2)"/>
+          <path class="ix-ar" d="M205 222 V248" marker-end="url(#ixa2)"/>
+          <path class="ix-ar" d="M205 344 V370" marker-end="url(#ixa2)"/>
+          <path class="ix-bp" d="M100 590 C 20 590, 22 175, 54 175" marker-end="url(#ixb2)"/>
+          <text class="ix-bl" x="205" y="630" text-anchor="middle">Backprop the score</text>
+          <text class="ix-bl" x="205" y="654" text-anchor="middle">through the imagination</text>
+        </svg>
+        <p class="imx-foot">Off-the-shelf trackers (ScaleBFM, GEAR&#8209;SONIC) improve the same way.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec6 tight" aria-labelledby="h-wmi">
+  <div class="wrap6 copy6 center head6">
+    <h2 class="hl6 rv" id="h-wmi">What the world model imagines, <br>before and after meeting the robot.</h2>
+    <p class="lede6 rv">Same start state, same motor commands, 32 steps of pure prediction. The grey ghost is what the real robot actually did.</p>
+  </div>
+  <div class="wrap6 rv">
+<div class="imagwm-row">
     <figure>
       <div class="frame dark">
         <video data-src="assets/video/wm_imagination_g1.mp4" poster="assets/poster/wm_imagination_g1.jpg" muted loop playsinline preload="none" aria-label="Real G1 walking (left), world-model prediction before calibration (orange, middle) and after calibration (blue, right)"></video></div>
@@ -844,61 +941,35 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
     </div>
   </div>
 
-  <div class="col head">
-    <h3>The policy rehearses inside the world model</h3>
-    <p class="muted small">From a logged state, the policy and the world model take turns for 32 steps; the result is scored and the gradient flows back through the frozen world model into the policy.</p>
   </div>
-<div class="diagram" role="img" aria-label="Imagined rollout: a logged real state goes through the policy and the world model for 32 steps; the value scores the last state and the gradient flows back to the policy weights.">
-    <svg viewBox="0 0 980 260" xmlns="http://www.w3.org/2000/svg" style="min-width: 640px">
-      <defs>
-        <marker id="mf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
-        <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah-b" d="M0,0 L10,5 L0,10 z"/></marker>
-      </defs>
-      <text x="490" y="34" text-anchor="middle" font-size="13" class="mut">32 imagined steps</text>
-      <path class="loop" d="M165,46 L860,46" stroke-dasharray="2 4"/>
-      <rect class="node" x="10" y="75" width="115" height="62" rx="10"/>
-      <text x="67" y="101" text-anchor="middle" font-size="15" font-weight="600">s<tspan font-size="10" dy="4">t</tspan></text>
-      <text x="67" y="123" text-anchor="middle" font-size="11" class="mut">logged real state</text>
-      <rect class="node act" x="165" y="75" width="115" height="62" rx="10"/>
-      <text x="222" y="101" text-anchor="middle" font-size="15" font-weight="600">Policy π<tspan font-size="10" dy="4">θ</tspan></text>
-      <text x="222" y="123" text-anchor="middle" font-size="11" class="mut">trainable</text>
-      <rect class="node frozen" x="320" y="75" width="135" height="62" rx="10"/>
-      <text x="387" y="101" text-anchor="middle" font-size="15" font-weight="600">World model</text>
-      <text x="387" y="123" text-anchor="middle" font-size="11" class="mut">frozen · differentiable</text>
-      <rect class="node" x="495" y="75" width="90" height="62" rx="10"/>
-      <text x="540" y="111" text-anchor="middle" font-size="15" font-weight="600">ŝ<tspan font-size="10" dy="4">t+1</tspan></text>
-      <rect class="node act" x="625" y="75" width="115" height="62" rx="10"/>
-      <text x="682" y="101" text-anchor="middle" font-size="15" font-weight="600">Policy π<tspan font-size="10" dy="4">θ</tspan></text>
-      <text x="682" y="123" text-anchor="middle" font-size="11" class="mut">same weights</text>
-      <text x="772" y="112" text-anchor="middle" font-size="20" class="mut">···</text>
-      <rect class="node" x="805" y="75" width="165" height="62" rx="10" style="stroke: var(--ctx)"/>
-      <text x="887" y="101" text-anchor="middle" font-size="15" font-weight="600">Return J</text>
-      <text x="887" y="123" text-anchor="middle" font-size="11" class="mut">rewards + value V(ŝ<tspan font-size="8" dy="3">32</tspan><tspan dy="-3">)</tspan></text>
-      <path class="fw" d="M125,106 L161,106" marker-end="url(#mf)"/>
-      <path class="fw" d="M280,106 L316,106" marker-end="url(#mf)"/>
-      <text x="298" y="96" text-anchor="middle" font-size="12" class="mono mut">a</text>
-      <path class="fw" d="M455,106 L491,106" marker-end="url(#mf)"/>
-      <path class="fw" d="M585,106 L621,106" marker-end="url(#mf)"/>
-      <path class="fw" d="M740,106 L755,106"/>
-      <path class="fw" d="M788,106 L801,106" marker-end="url(#mf)"/>
-      <path class="bw" d="M887,142 C887,212 222,212 222,145" marker-end="url(#mb)"/>
-      <text x="555" y="228" text-anchor="middle" font-size="14" style="fill: var(--after)">∂J/∂θ flows back through the frozen world model into the policy</text>
-      <circle class="pulse" r="5"><animateMotion dur="4s" repeatCount="indefinite" path="M125,106 L801,106"/></circle>
-    </svg>
+</section>
+
+<section class="sec6 tight" aria-labelledby="h-eng">
+  <div class="wrap6 copy6 center head6">
+    <h2 class="hl6 rv" id="h-eng">It improves trackers we did not build.</h2>
+    <p class="lede6 rv">Simulated G1 with worn joints (hip and knee damping tripled, outside the pretraining range), all 2,500 HumanTracker clips.</p>
   </div>
-  <div class="col head">
-    <h3>It improves trackers we did not build</h3>
-    <p class="muted small">Simulated G1 with worn joints (hip and knee damping tripled, outside the pretraining range), all 2,500 HumanTracker clips.</p>
-  </div>
+  <div class="wrap6 eng6 rv">
 <div class="col chart" id="engine-chart">
     <div class="legend"><span><i style="background: var(--before)"></i>Zero-shot with worn joints</span><span><i style="background: var(--after)"></i>After adaptation in URA's world model</span></div>
     <svg id="engsvg" viewBox="0 0 640 250" role="img" aria-label="HumanTracker success with worn joints. GEAR-SONIC 1.1 from 72.5% to 86.8%; ScaleBFM-M from 70.7% to 83.1%; URA actor from 58.8% to 82.1%; ScaleBFM-M with the world model frozen from 70.7% to 65.4%."></svg>
     <p class="muted small">Success on all 2,500 clips after 400 adaptation clips (URA actor: 200 clips). With the world model frozen while ScaleBFM-M is updated, success falls instead, so the gain comes from the world model adapting to the unknown damping.</p>
   </div>
-  <div class="col head">
-    <h3>One model is the world model, the value and the policy</h3>
-    <p class="muted small">WAV is a single transformer with three roles. Press <i>Build</i>, or select an output to see which inputs it reads.</p>
   </div>
+</section>
+
+<!-- ============================================================ STATEMENT 2 -->
+<section class="statement" aria-label="Why are minutes enough?">
+  <p class="wrap6 st-text rv">Why are minutes enough?</p>
+</section>
+
+<section class="sec6 tight" id="wav" aria-labelledby="h-wav">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">The key</p>
+    <h2 class="hx rv" id="h-wav">One pretrained network. <br>World model, value and policy.</h2>
+    <p class="lede6 rv">WAV is pretrained on 61 humanoids: a cross-embodiment dynamics prior that calibrates to a new robot in minutes. It takes no privileged simulator inputs, so it can adapt on real robots. Press <i>Build</i>, or pick an output to see what it reads.</p>
+  </div>
+  <div class="wrap6 rv">
 <div class="wavctl" role="group" aria-label="Build the model and select a role">
     <button type="button" class="chip" id="wav-build">Build step by step</button>
     <span class="muted small">or select an output:</span>
@@ -918,112 +989,176 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
       <p class="note" id="wavnote" aria-live="polite"></p>
     </div>
   </div>
-  <div class="col big sim">
-    <div><b>&minus;38%</b><span>world-model error on a worn G1 when pretrained on 61 humanoids instead of the G1 alone</span></div>
-    <div><b>31 vs 19</b><span>successful backflip adaptations out of 33, many-robot prior vs single-robot prior</span></div>
-    <div><b>3.2&nbsp;ms</b><span>per control step for the deployed policy on one CPU core</span></div>
+  </div>
+  <div class="wrap6 stats6 rv">
+    <div><b>&minus;38<small>%</small></b><span>world-model error on a worn G1 when pretrained on 61 humanoids instead of the G1 alone</span></div>
+    <div><b>31 <small>vs</small> 19</b><span>successful backflip adaptations out of 33, many-robot prior vs single-robot prior</span></div>
+    <div><b>3.2<small>ms</small></b><span>per control step for the deployed policy on one CPU core</span></div>
   </div>
 </section>
-</div>
+
+<!-- ============================================================ WATCH IT LEARN -->
+<section class="sec6 band6" id="learn" aria-labelledby="h-learn">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Learning</p>
+    <h2 class="hx rv" id="h-learn">Watch it learn, <br>minute by minute.</h2>
+    <p class="lede6 rv">Pick a robot, then step through its practice. Each step is the policy after that much practice on the robot.</p>
+  </div>
+  <div class="wrap6 learn rv">
+    <div class="tabs center" role="tablist" aria-label="Robot">
+      <button type="button" class="chip" role="tab" data-run="g1" aria-selected="true">Unitree G1 · backflip</button>
+      <button type="button" class="chip" role="tab" data-run="n1" aria-selected="false">Fourier N1 · dance <span class="soft">(never seen)</span></button>
+    </div>
+    <div class="learn-body">
+      <div class="frame learn-frame tile"><span class="tag">Simulation</span><span class="lab" id="learn-lab"></span>
+        <video id="learn-vid" muted loop playsinline preload="metadata" aria-label="Policy after the selected amount of practice"></video></div>
+      <div class="learn-side">
+        <div class="stages" id="learn-stages" role="radiogroup" aria-label="Amount of practice"></div>
+        <p class="learn-note" id="learn-note" aria-live="polite"></p>
+        <p class="muted small">Practice time = motion length &times; attempts on the robot. The learning happens between attempts.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap6 copy6 center head6 sub6">
+    <h3 class="hl6 rv">Without the pretrained world model, <br>practice goes nowhere.</h3>
+    <p class="lede6 small6 rv">Success while practising under a dynamics gap. Three seeds; line = mean, band = range for URA. Hover for values.</p>
+  </div>
+  <div class="wrap6 grid2 curves rv">
+    <div class="chart" id="curve-g1"><svg viewBox="0 0 520 260" role="img" aria-label="G1 backflip success over practice minutes"></svg></div>
+    <div class="chart" id="curve-n1"><svg viewBox="0 0 520 260" role="img" aria-label="N1 jog success over practice minutes"></svg></div>
+  </div>
+  <div class="wrap6 legend center" id="curve-legend"></div>
+  <div class="wrap6 grid3 rv">
+    <figure>
+      <div class="frame tile"><span class="tag">Simulation</span>
+        <video data-src="assets/video/flip_h1_back.mp4" poster="assets/poster/flip_h1_back.jpg" muted loop playsinline preload="none" aria-label="Unitree H1 backflip before and after adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
+      <figcaption class="center"><b>Unitree H1 · backflip</b></figcaption>
+    </figure>
+    <figure>
+      <div class="frame tile"><span class="tag">Simulation</span>
+        <video data-src="assets/video/flip_pm01_back.mp4" poster="assets/poster/flip_pm01_back.jpg" muted loop playsinline preload="none" aria-label="EngineAI PM01 backflip before and after adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
+      <figcaption class="center"><b>EngineAI PM01 · backflip</b></figcaption>
+    </figure>
+    <figure>
+      <div class="ba">
+        <div class="frame tile"><span class="lab b">Before</span>
+          <video data-src="assets/video/g1_360flip_before.mp4" poster="assets/poster/g1_360flip_before.jpg" muted loop playsinline preload="none" aria-label="Unitree G1 360 degree flip before adaptation: the robot falls"></video></div>
+        <div class="frame tile"><span class="lab a">After</span>
+          <video data-src="assets/video/g1_360flip_after.mp4" poster="assets/poster/g1_360flip_after.jpg" muted loop playsinline preload="none" aria-label="Unitree G1 360 degree flip after adaptation: the robot lands"></video></div>
+      </div>
+      <figcaption class="center"><b>Unitree G1 · 360° flip</b></figcaption>
+    </figure>
+  </div>
+  <p class="wrap6 copy6 center muted small rv">Seven flip&ndash;robot pairs that fail completely before practice (G1, H1, PM01, ET1) all end up succeeding consistently, across three seeds.</p>
+</section>
 
 <!-- ============================================================ 61 HUMANOIDS -->
-<section class="wide" id="bodies" aria-labelledby="h-bodies">
-  <div class="col head">
-    <p class="eyebrow sim"><span class="no">04</span>Simulation · pretraining</p>
-    <h2 id="h-bodies">One set of weights drives 61 different humanoids</h2>
-    <p class="lede">3.2 to 85&nbsp;kg, 18 to 31 joints. Pick any of them: same weights, same dance, no tuning.</p>
+<section class="sec6" id="bodies" aria-labelledby="h-bodies">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Pretraining</p>
+    <h2 class="hx rv" id="h-bodies">One set of weights. <br>61 humanoids.</h2>
+    <p class="lede6 rv">3.2 to 85&nbsp;kg, 18 to 31 joints, zero-shot. Every robot completes the same dance.</p>
   </div>
-  <div class="picker">
-    <div class="frame pick-frame"><span class="tag">Simulation · zero-shot</span>
+  <figure class="wide6 rv">
+    <div class="frame tile">
+      <video data-src="assets/video/lineup61.mp4" poster="assets/poster/lineup61.jpg" muted loop playsinline preload="none" aria-label="61 humanoids at true scale tracking the same dance with one set of weights"></video></div>
+    <figcaption class="center"><span class="src">Simulation · zero-shot</span> All 61 at true scale, one dance.</figcaption>
+  </figure>
+  <div class="wrap6 copy6 center head6 sub6">
+    <h3 class="hl6 rv">Pick any of them.</h3>
+    <p class="lede6 small6 rv">Same weights, same dance, no tuning.</p>
+  </div>
+  <div class="wrap6 picker rv">
+    <div class="frame pick-frame tile"><span class="tag">Simulation · zero-shot</span>
       <video id="pick-vid" muted loop playsinline preload="metadata" aria-label="Selected humanoid dancing with the shared weights"></video>
       <div class="pick-cap" id="pick-cap" aria-live="polite"></div></div>
     <div class="pick-grid" id="pick-grid" role="listbox" aria-label="Choose a humanoid"></div>
   </div>
-  <figure>
-    <div class="frame"><span class="tag">Simulation · zero-shot</span>
-      <video data-src="assets/video/lineup61.mp4" poster="assets/poster/lineup61.jpg" muted loop playsinline preload="none" aria-label="61 humanoids at true scale tracking the same dance with one set of weights"></video></div>
-    <figcaption><b>All 61 at true scale, one dance.</b> Every robot completes it.</figcaption>
-  </figure>
-  <div class="col head">
-    <h3>Agile skills, zero-shot</h3>
+  <div class="wrap6 stats6 rv">
+    <div><b>99.1<small>%</small></b><span>zero-shot success on BONES-SEED across the 61 robots</span></div>
+    <div><b>96.8&ndash;98.0<small>%</small></b><span>on AMASS and 100STYLE</span></div>
+    <div><b>56 <small>of</small> 61</b><span>robots do better than with separate world, value and action networks (LAFAN1)</span></div>
   </div>
-  <div class="dgrid" id="dgrid"></div>
-  <p class="muted small">Number under each clip: mean tracking error. None of these was trained or adapted for that robot or that motion.</p>
-  <figure>
-    <div class="frame"><span class="tag">Simulation · zero-shot</span>
+</section>
+
+<section class="sec6 band6" id="agile" aria-labelledby="h-agile">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Zero-shot</p>
+    <h2 class="hx rv" id="h-agile">Agile motions, <br>zero-shot.</h2>
+    <p class="lede6 rv">Different robots, different dances, one set of weights. None of these was trained or adapted for that robot or that motion.</p>
+  </div>
+  <div class="wrap6 dgrid rv" id="dgrid"></div>
+  <p class="wrap6 center muted small">Number under each clip: mean tracking error.</p>
+  <figure class="wrap6 rv">
+    <div class="frame tile"><span class="tag">Simulation · zero-shot</span>
       <video data-src="assets/video/agile_zeroshot.mp4" poster="assets/poster/agile_zeroshot.jpg" muted loop playsinline preload="none" aria-label="EngineAI PM01 cartwheel, Unitree H2 dive roll and EngineAI PM01 speed vault, zero-shot"></video></div>
-    <figcaption><b>Cartwheel, dive roll, speed vault</b> (7.8, 18.1 and 11.8&nbsp;cm), zero-shot.</figcaption>
+    <figcaption class="center"><b>Cartwheel, dive roll, speed vault</b> (7.8, 18.1 and 11.8&nbsp;cm), zero-shot.</figcaption>
   </figure>
-  <div class="col big sim">
-    <div><b>99.1%</b><span>zero-shot success on BONES-SEED across the 61 robots</span></div>
-    <div><b>96.8&ndash;98.0%</b><span>on AMASS and 100STYLE</span></div>
-    <div><b>56 of 61</b><span>robots do better than with separate world, value and action networks (LAFAN1)</span></div>
-  </div>
 </section>
 
 <!-- ============================================================ UNSEEN -->
-<div class="band-tint">
-<section class="wide" id="unseen" aria-labelledby="h-unseen">
-  <div class="col head">
-    <p class="eyebrow sim"><span class="no">05</span>Simulation · new bodies</p>
-    <h2 id="h-unseen">Bodies it has never seen, learned in about 10 minutes</h2>
-    <p class="lede">Practising one motion for about 10 minutes. Falls before, completes the motion after.</p>
+<section class="sec6" id="unseen" aria-labelledby="h-unseen">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">New bodies</p>
+    <h2 class="hx rv" id="h-unseen">Never seen. <br>Learned in about 10 minutes.</h2>
+    <p class="lede6 rv">Robots unseen in pretraining fall before adaptation and finish the motion after it.</p>
   </div>
-  <div class="grid2">
-    <figure>
+  <div class="wrap6 grid2">
+    <figure class="rv">
       <div class="ba">
-        <div class="frame"><span class="lab b">Before</span><span class="tag">Sim</span>
+        <div class="frame tile"><span class="lab b">Before</span>
           <video data-src="assets/video/unseen_fouriern1_dance_before.mp4" poster="assets/poster/unseen_fouriern1_dance_before.jpg" muted loop playsinline preload="none" aria-label="Fourier N1 dance before adaptation: falls"></video></div>
-        <div class="frame after"><span class="lab a">After</span><span class="tag">Sim</span>
+        <div class="frame tile"><span class="lab a">After</span>
           <video data-src="assets/video/unseen_fouriern1_dance_after.mp4" poster="assets/poster/unseen_fouriern1_dance_after.jpg" muted loop playsinline preload="none" aria-label="Fourier N1 dance after adaptation"></video></div>
       </div>
-      <figcaption><b>Fourier N1 · dance.</b> Not among the 61 pretraining robots. 7.4&nbsp;cm mean error after.</figcaption>
+      <figcaption><span class="src">Simulation</span> <b>Fourier N1 · dance.</b> Not among the 61 pretraining robots. 7.4&nbsp;cm mean error after.</figcaption>
     </figure>
-    <figure>
+    <figure class="rv">
       <div class="ba">
-        <div class="frame"><span class="lab b">Before</span><span class="tag">Sim</span>
+        <div class="frame tile"><span class="lab b">Before</span>
           <video data-src="assets/video/unseen_noetixbumi_walk_before.mp4" poster="assets/poster/unseen_noetixbumi_walk_before.jpg" muted loop playsinline preload="none" aria-label="Noetix Bumi walk before adaptation: falls"></video></div>
-        <div class="frame after"><span class="lab a">After</span><span class="tag">Sim</span>
+        <div class="frame tile"><span class="lab a">After</span>
           <video data-src="assets/video/unseen_noetixbumi_walk_after.mp4" poster="assets/poster/unseen_noetixbumi_walk_after.jpg" muted loop playsinline preload="none" aria-label="Noetix Bumi walk after adaptation"></video></div>
       </div>
-      <figcaption><b>Noetix Bumi · walk.</b> Never seen in pretraining by the held-out model (URA-HO). 1.2&nbsp;cm mean error after.</figcaption>
+      <figcaption><span class="src">Simulation</span> <b>Noetix Bumi · walk.</b> Never seen in pretraining by the held-out model (URA-HO). 1.2&nbsp;cm mean error after.</figcaption>
     </figure>
   </div>
-  <div class="grid2">
-    <figure>
-      <div class="frame"><span class="tag">Simulation</span>
+  <div class="wrap6 grid2">
+    <figure class="rv">
+      <div class="frame tile">
         <video data-src="assets/video/unseen_n2.mp4" poster="assets/poster/unseen_n2.jpg" muted loop playsinline preload="none" aria-label="Noetix N2 before and after adaptation"></video>
         <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
-      <figcaption><b>Noetix N2.</b> Never seen in pretraining (URA-HO).</figcaption>
+      <figcaption><span class="src">Simulation</span> <b>Noetix N2.</b> Never seen in pretraining (URA-HO).</figcaption>
     </figure>
-    <figure>
-      <div class="frame"><span class="tag">Simulation</span>
+    <figure class="rv">
+      <div class="frame tile">
         <video data-src="assets/video/unseen_elf2.mp4" poster="assets/poster/unseen_elf2.jpg" muted loop playsinline preload="none" aria-label="BXI Elf2 before and after adaptation"></video>
         <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
-      <figcaption><b>BXI Elf2.</b> Never seen in pretraining (URA-HO).</figcaption>
+      <figcaption><span class="src">Simulation</span> <b>BXI Elf2.</b> Never seen in pretraining (URA-HO).</figcaption>
     </figure>
   </div>
-  <div class="col big sim">
-    <div><b>0% &rarr; 87%</b><span>success for an unseen Fourier N1 jogging, first attempts vs last</span></div>
-    <div><b>24&ndash;30 / 30</b><span>on held-out commercial designs, e.g. Fourier GR2, BXI Elf2, RobotEra Star1</span></div>
-    <div><b>64&ndash;84%</b><span>of motions tracked zero-shot on 60 generated bodies it never saw</span></div>
+  <div class="wrap6 stats6 rv">
+    <div><b>0 &rarr; 87<small>%</small></b><span>success for an unseen Fourier N1 jogging, first attempts vs last</span></div>
+    <div><b>24&ndash;30 <small>/ 30</small></b><span>on held-out commercial designs, e.g. Fourier GR2, BXI Elf2, RobotEra Star1</span></div>
+    <div><b>64&ndash;84<small>%</small></b><span>of motions tracked zero-shot on 60 generated bodies it never saw</span></div>
   </div>
 </section>
-</div>
 
 <!-- ============================================================ LIMITS & FAQ -->
-<section class="col" id="faq" aria-labelledby="h-faq">
-  <div class="head">
-    <p class="eyebrow"><span class="no">06</span>Limits &amp; FAQ</p>
-    <h2 id="h-faq">What URA does not do (yet)</h2>
+<section class="sec6 band6" id="faq" aria-labelledby="h-faq">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Limits &amp; FAQ</p>
+    <h2 class="hx rv" id="h-faq">What URA does not do. Yet.</h2>
   </div>
-  <ul class="limits">
-    <li><b>Learning runs off-board, between rounds.</b> Each update takes 2&ndash;13&nbsp;min on one RTX 5090 while the robot waits; it does not learn while it moves.</li>
-    <li><b>Real gains are in global error.</b> World-frame tracking improves by 5&ndash;21%; local joint tracking changes less, sometimes slightly worse.</li>
-    <li><b>Our real evaluation uses motion capture.</b> Without global localisation, URA can re-anchor the reference to the robot's own root and calibrate from onboard sensing only.</li>
-    <li><b>Heavy unseen bodies are still hard.</b> TALOS and Atlas jogging reach only 3&ndash;8 successes out of 30.</li>
-  </ul>
-  <div class="faq">
+  <div class="wrap6 copy6 lim6 rv">
+    <div><b>Learning runs off-board, between rounds.</b><span>Each update takes 2&ndash;13&nbsp;min on one RTX 5090 while the robot waits; it does not learn while it moves.</span></div>
+    <div><b>Real gains are in global error.</b><span>World-frame tracking improves by 5&ndash;21%; local joint tracking changes less, sometimes slightly worse.</span></div>
+    <div><b>Our real evaluation uses motion capture.</b><span>Without global localisation, URA can re-anchor the reference to the robot's own root and calibrate from onboard sensing only.</span></div>
+    <div><b>Heavy unseen bodies are still hard.</b><span>TALOS and Atlas jogging reach only 3&ndash;8 successes out of 30.</span></div>
+  </div>
+  <div class="wrap6 copy6 faq rv">
     <details><summary>How is this different from going back to simulation, as in ASAP?</summary>
       <p>Methods like ASAP use real data to correct the simulator and then train in simulation again. URA never returns to a simulator: it refits a pretrained world model on the real data and improves the policy inside that model.</p></details>
     <details><summary>Isn't this just online system identification, as in RMA?</summary>
@@ -1037,34 +1172,38 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
   </div>
 </section>
 
-<!-- ============================================================ FILM -->
-<div class="band-real band-film">
-<section class="wide" id="film-sec" aria-labelledby="h-film">
-  <div class="col head">
-    <p class="eyebrow"><span class="no">07</span>Overview film</p>
-    <h2 id="h-film">The 60-second version</h2>
+<!-- ============================================================ FILM + END CARD (black) -->
+<div class="dark6">
+<section class="sec6" id="film-sec" aria-labelledby="h-film">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">The film</p>
+    <h2 class="hx rv" id="h-film">The 60-second version.</h2>
   </div>
-  <figure class="film">
-    <div class="frame">
+  <figure class="wrap6 film rv">
+    <div class="frame tile">
       <video id="film" src="assets/video/ura_film_60s_en.mp4" poster="assets/poster/ura_film_60s_en.jpg" controls playsinline preload="none" aria-label="60-second overview film of URA"></video>
     </div>
-    <figcaption>No audio. All robot footage in the film is simulation.</figcaption>
+    <figcaption class="center">No audio. All robot footage in the film is simulation.</figcaption>
   </figure>
+  <div class="endcard rv" aria-label="URA">
+    <p class="end-ura">URA</p>
+    <p class="end-line">One model · across bodies · keeps improving after deployment</p>
+  </div>
 </section>
 </div>
 
 <!-- ============================================================ ABSTRACT + BIBTEX -->
-<section class="col" id="bibtex" aria-labelledby="h-bib">
-  <details class="more abs">
-    <summary>Abstract</summary>
-    <div class="abs-in">
+<section class="sec6 tight" id="bibtex" aria-labelledby="h-bib">
+  <div class="wrap6 copy6">
+    <details class="more6 abs">
+      <summary>Abstract</summary>
+      <div class="abs-in">
 <p>Generalist humanoid motion trackers are typically frozen once simulation training ends. In practice, however, a physical robot's actual dynamics parameters inevitably deviate from nominal simulation and continue to drift over time due to mechanical wear, joint friction, and actuator aging, causing a frozen tracker's performance to degrade after deployment and fail repeatedly on challenging motions.</p>
 <p>We introduce <b>URA</b> (Universal Real-World Adaptation), an off-the-shelf post-deployment learning framework that enables any generalist humanoid tracker to post-train and adapt directly on real hardware from just minutes of interaction. To make such rapid on-robot adaptation possible without privileged simulator inputs, we pretrain a unified <b>World&ndash;Action&ndash;Value (WAV)</b> sequence transformer that jointly predicts dynamics, value, and actions across about 8,000 hours of motion on 61 humanoids with diverse physical parameters. Retained after deployment, URA's pretrained world&ndash;value model rapidly calibrates to the robot's actual dynamics from minutes of real trajectories and post-trains policies through differentiable imagined rollouts, improving both URA's own actor and off-the-shelf generalist trackers such as GEAR-SONIC and ScaleBFM-M.</p>
 <p>On both a healthy and an aged physical Unitree G1, a few minutes of on-robot post-training reduce global tracking error on held-out motions by 5&ndash;21% for both trackers across 12 hardware settings. In simulation, the same adaptation turns aerial flips that fail zero-shot into consistent success, adapts to unseen humanoid bodies, and lifts GEAR-SONIC on a G1 with worn joints from 72.5% to 86.8% on 2,500 HumanTracker clips. As a byproduct, this pretraining also yields one zero-shot actor covering 61 training humanoids (99.1% success on BONES-SEED and 96.8&ndash;98.0% on AMASS and 100STYLE) and 97 unseen bodies.</p>
-    </div>
-  </details>
-  <div class="head">
-    <h2 id="h-bib">BibTeX</h2>
+      </div>
+    </details>
+    <h2 class="hl6" id="h-bib">BibTeX</h2>
     <pre class="bib" id="bib">@inproceedings{ura,
   title     = {URA: Off-the-Shelf Universal Real-World Adaptation for Any Generalist Humanoid Tracker},
   author    = {To be added},
@@ -1074,10 +1213,9 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
   </div>
 </section>
 
-<div class="band-foot"><footer class="col">
-  <p><b>Real robot</b> = filmed on physical hardware; <b>Simulation</b> = MuJoCo or Isaac renders. Playback speed is marked where known.</p>
+<footer class="foot6">
+  <p class="wrap6"><b>Real robot</b> = filmed on physical hardware; <b>Simulation</b> = MuJoCo or Isaac renders. Playback speed is marked where known.</p>
 </footer>
-</div>
 
 <script>
 (() => {
@@ -1460,26 +1598,13 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
 
   // ---------------------------------------------------------------- v3: highlight the section in view in the nav
   if ("IntersectionObserver" in window) {
-    const links = new Map([...document.querySelectorAll('.nav-in a[href^="#"]:not(.brand)')].map(a => [a.getAttribute("href").slice(1), a]));
+    const links = new Map([...document.querySelectorAll('.nav-in a[href^="#"]:not(.brand):not(.cta)')].map(a => [a.getAttribute("href").slice(1), a]));
     const io2 = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       links.forEach(a => a.classList.remove("on"));
       const a = links.get(e.target.id); if (a) { a.classList.add("on"); const nv = a.parentElement; if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({ left: a.offsetLeft - nv.clientWidth / 2 + a.clientWidth / 2 }); }
     }), { rootMargin: "-45% 0px -50% 0px" });
     links.forEach((a, id) => { const s = document.getElementById(id); if (s) io2.observe(s); });
-  }
-
-  // ---------------------------------------------------------------- v4: quiet scroll reveal (content stays visible without JS / with reduced motion)
-  if (!reduce && "IntersectionObserver" in window) {
-    const sel = "section .head, section figure, section .chart, section .diagram, .big > div, .step, .picker, .faq details, ul.limits li, section .tabs, section > .legend";
-    const rvs = [...document.querySelectorAll(sel)].filter(n => !n.closest(".hero"));
-    document.documentElement.classList.add("rv-on");
-    const io3 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io3.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" });
-    rvs.forEach(n => {
-      const sib = [...n.parentElement.children].filter(c => c.matches(sel)), k = sib.indexOf(n);
-      if (k > 0) n.style.transitionDelay = Math.min(k, 4) * 70 + "ms";
-      n.classList.add("rv"); io3.observe(n);
-    });
   }
 
   // ---------------------------------------------------------------- v4: one adaptation round, animated
@@ -1583,6 +1708,87 @@ html.rv-on .rv.in { opacity: 1; transform: none; }
     const relayout = () => { layout(); setMode(); };
     if (portrait.addEventListener) portrait.addEventListener("change", relayout); else if (portrait.addListener) portrait.addListener(relayout);
     setMode();
+  })();
+
+  // ---------------------------------------------------------------- v6: product-page motion
+  // 1) rise-and-fade reveal; 2) "Improve the policy by imagining" scene: pinned + scroll-driven on wide screens,
+  //    self-playing loop on phones / short windows, end state with reduced motion.
+  (() => {
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const seg = (p, a, b) => clamp((p - a) / (b - a));
+
+    if (!reduce && "IntersectionObserver" in window) {
+      const sel = ".head6, .statement .st-text, .sec6 figure, .stats6 > div, .eng6 .chart, .picker, .learn, .lim6 > div, .faq details, .endcard, #bodies .wide6, .imagwm-row > *";
+      const rvs = [...new Set([...document.querySelectorAll(sel)].filter(n => !n.closest(".hero6, .imx, .round")).concat([...document.querySelectorAll(".rv")]))];
+      document.documentElement.classList.add("rv6");
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+      rvs.forEach(n => {
+        const sib = [...n.parentElement.children].filter(c => c.matches(sel) || c.classList.contains("rv")), k = sib.indexOf(n);
+        if (k > 0) n.style.transitionDelay = Math.min(k, 4) * 90 + "ms";
+        n.classList.add("rv"); io.observe(n);
+      });
+    }
+
+    const X = document.getElementById("imx"); if (!X) return;
+    const card = document.getElementById("imx-card"), svgs = [...X.querySelectorAll(".imx-svg")];
+    const NS = "http://www.w3.org/2000/svg";
+    // 32 imagined steps: one row of slim cells in the wide SVG, an 8 x 4 grid in the tall one
+    svgs.forEach(svg => {
+      const g = svg.querySelector(".ix-cells"), tall = svg.classList.contains("v");
+      for (let i = 0; i < 32; i++) {
+        const r = document.createElementNS(NS, "rect");
+        if (tall) { r.setAttribute("x", 80 + (i % 8) * 34); r.setAttribute("y", 432 + Math.floor(i / 8) * 22); r.setAttribute("width", 30); r.setAttribute("height", 18); }
+        else { r.setAttribute("x", 655 + i * 9.84); r.setAttribute("y", 138); r.setAttribute("width", 8.2); r.setAttribute("height", 34); }
+        r.setAttribute("rx", 3); r.setAttribute("class", "ix-cell"); g.appendChild(r);
+      }
+    });
+    const parts = svgs.map(svg => {
+      const bp = svg.querySelector(".ix-bp"), L = bp.getTotalLength ? bp.getTotalLength() : 1200;
+      bp.style.strokeDasharray = L;
+      const tr = svg.querySelector(".ix-track");
+      return { nodes: [...svg.querySelectorAll(".ix-n")], cells: [...svg.querySelectorAll(".ix-cell")], k: svg.querySelector(".ix-k"),
+        fill: svg.querySelector(".ix-fill"), fw: +tr.getAttribute("width"), bp, L, bl: [...svg.querySelectorAll(".ix-bl")] };
+    });
+    // p in [0,1]: 0-.22 the card opens, then Now / Policy / World model light, 32 steps fill, value bar, backprop draws
+    function draw(p) {
+      const o = seg(p, 0, 0.22);
+      card.style.setProperty("--iy", (10 * (1 - o)).toFixed(2) + "%");
+      card.style.setProperty("--ix", (12 * (1 - o)).toFixed(2) + "%");
+      card.style.setProperty("--ir", (28 * (1 - o)).toFixed(1) + "px");
+      card.style.setProperty("--ho", seg(p, 0.06, 0.2).toFixed(3));
+      const on = [p >= 0.24, p >= 0.31, p >= 0.38, p >= 0.45, p >= 0.7];
+      const k = Math.round(32 * seg(p, 0.45, 0.68)), v = seg(p, 0.7, 0.78), b = seg(p, 0.79, 0.93);
+      parts.forEach(q => {
+        q.nodes.forEach(n => n.classList.toggle("on", on[+n.dataset.n]));
+        q.cells.forEach((c, i) => c.classList.toggle("on", i < k));
+        q.k.textContent = k + " / 32";
+        q.fill.setAttribute("width", (q.fw * 0.82 * v).toFixed(1));
+        q.bp.style.strokeDashoffset = (q.L * (1 - b)).toFixed(1);
+        q.bl.forEach(t => t.classList.toggle("on", b > 0.6));
+      });
+    }
+    if (reduce) { draw(1); return; }
+    const mq = matchMedia("(min-width: 900px) and (min-height: 620px)");
+    let raf = 0, t0 = 0, vis = false;
+    function onScroll() {
+      if (!X.classList.contains("pin")) return;
+      const r = X.getBoundingClientRect(), span = r.height - (innerHeight - 52);
+      draw(clamp(-r.top / Math.max(1, span) * 1.08));
+    }
+    function loop(t) { // phones: open state, then build over 7 s, hold 2.5 s, repeat
+      if (!vis || X.classList.contains("pin")) { raf = 0; return; }
+      if (!t0) t0 = t;
+      const c = ((t - t0) / 1000) % 9.5;
+      draw(0.24 + 0.76 * clamp(c / 7)); raf = requestAnimationFrame(loop);
+    }
+    const io2 = new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !raf && !X.classList.contains("pin")) { t0 = 0; raf = requestAnimationFrame(loop); } }), { threshold: 0.25 });
+    function mode() {
+      X.classList.toggle("pin", mq.matches);
+      if (mq.matches) onScroll(); else { draw(0.24); if (vis && !raf) { t0 = 0; raf = requestAnimationFrame(loop); } }
+    }
+    mq.addEventListener ? mq.addEventListener("change", mode) : mq.addListener(mode);
+    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    io2.observe(X); mode();
   })();
 
   // ---------------------------------------------------------------- copy BibTeX
