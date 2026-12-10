@@ -6,6 +6,7 @@
 <meta property="og:title" content="URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes">
 <meta property="og:image" content="assets/poster/real_g1_dodge.jpg">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta charset="utf-8">
 <title>URA Real-World Adaptation</title>
 <link rel="icon" href="assets/icon/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32" type="image/png">
@@ -738,6 +739,25 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
 @media (max-width: 734px) { .puppet-w { display: none; } .puppet-s { display: block; } }
 #puppet figcaption { max-width: 60em; }
 .tblnote { font-size: 13px; color: var(--muted); margin: 10px 4px 0; }
+
+/* real: dance before/after picker (2-up video, labels per half) */
+.balab { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); pointer-events: none; z-index: 2; }
+.balab span { justify-self: start; align-self: start; margin: 0.55rem 0 0 0.55rem; font-size: 0.74rem; font-weight: 600; padding: 0.16rem 0.6rem; border-radius: 999px;
+  background: rgba(15, 18, 24, 0.72); color: #fff; line-height: 1.4; }
+.balab .b { background: #c4561f; }
+.balab .a { background: #0a66d6; }
+@media (max-width: 734px) {
+  /* phones stack the two halves, so the labels stack too */
+  .balab { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .balab span { font-size: 0.62rem; margin: 0.3rem 0 0 0.3rem; padding: 0.08rem 0.4rem; } }
+.dancechips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dancechips .chip { font-size: 13px; padding: 6px 14px; }
+@media (max-width: 734px) {
+  .dancechips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding-bottom: 2px; }
+  .dancechips::-webkit-scrollbar { display: none; }
+  .dancechips .chip { flex: 0 0 auto; }
+}
 </style>
 
 </head>
@@ -842,9 +862,10 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   </div>
   <figure class="wrap6 rv">
     <div class="frame dark tile">
-      <video data-src="assets/video/real_et1_dance.mp4" poster="assets/poster/real_et1_dance.jpg" muted loop playsinline preload="none" aria-label="Galbot ET1 dance: reference, before and after adaptation"></video>
-      <div class="trilab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
-    <figcaption><span class="src real">Real robot</span> <b>A different robot, Galbot ET1.</b> Reference, before and after adaptation.</figcaption>
+      <video id="dance-vid" data-src="assets/video/dance_et1_large_ba.mp4" poster="assets/poster/dance_et1_large_ba.jpg" muted loop playsinline preload="none" aria-label="A real robot dancing the same motion before and after URA adaptation, side by side"></video>
+      <div class="balab" aria-hidden="true"><span class="b">Before</span><span class="a">After URA</span></div></div>
+    <div class="dancechips" id="dance-chips" role="tablist" aria-label="Dances"></div>
+    <figcaption><span class="src real">Real robots &middot; 1&times;</span> <b>Same dance, before and after adaptation.</b> Four dances on two physical robots, each recorded before adaptation and again after URA practised on that body. Left half: before. Right half: after.</figcaption>
   </figure>
   <figure class="wrap6 strips rv">
     <div class="strips-row">
@@ -1688,6 +1709,37 @@ sub { bottom: -0.28em; } sup { top: -0.5em; }
   pick(pickCur);
   if (reduce) pv.controls = true;
   watch(pv, () => { pickStarted = true; pick(pickCur); });
+
+  // ---------------------------------------------------------------- real-robot dance pairs (2-up before/after from the 12-06 takes)
+  const DANCES = [
+    ["et1_large", "ET1 \u00b7 Large"], ["et1_happy", "ET1 \u00b7 Happy Worship"],
+    ["et1_wushu", "ET1 \u00b7 Wushu 1"], ["g1_wushu", "G1 \u00b7 Wushu"]];
+  const dvid = document.getElementById("dance-vid"), dchips = document.getElementById("dance-chips");
+  if (dvid && dchips) {
+    const narrow = window.matchMedia("(max-width: 734px)");  // phones stack the halves (portrait clip)
+    let dc = 0;
+    const set = i => {
+      dc = i;
+      const [k, name] = DANCES[i];
+      const suf = narrow.matches ? "_p" : "";
+      dvid.dataset.src = `assets/video/dance_${k}_ba${suf}.mp4`;
+      dvid.poster = `assets/poster/dance_${k}_ba${suf}.jpg`;
+      dvid.setAttribute("aria-label", `${name}: a real robot dancing the same motion before and after URA adaptation, side by side`);
+      if (dvid.getAttribute("src")) { dvid.src = dvid.dataset.src; if (!reduce && isVis(dvid)) dvid.play().catch(() => {}); }
+      [...dchips.children].forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
+      const on = dchips.children[i];
+      if (on && dchips.scrollWidth > dchips.clientWidth) { const cr = dchips.getBoundingClientRect(), orc = on.getBoundingClientRect(); dchips.scrollTo({ left: Math.max(0, dchips.scrollLeft + orc.left - cr.left - 12), behavior: reduce ? "auto" : "smooth" }); }
+    };
+    DANCES.forEach(([, name], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.setAttribute("role", "tab"); b.textContent = name;
+      b.addEventListener("click", () => set(i));
+      dchips.appendChild(b);
+    });
+    set(0);
+    watch(dvid);
+    if (narrow.addEventListener) narrow.addEventListener("change", () => set(dc));
+  }
 
   // ---------------------------------------------------------------- v3: world-model open-loop error on held-out real G1 walking (tools/wm_imag)
   const WMERR = {"n_windows":6385,"n_segments":31,"pretrained_leg_joint_rmse_rad":[0.0,0.0097,0.0175,0.0234,0.0281,0.0321,0.0355,0.0385,0.0411,0.0433,0.0454,0.0472,0.0488,0.0504,0.0519,0.0534,0.055,0.0565,0.0581,0.0597,0.0613,0.0629,0.0646,0.0663,0.0681,0.0699,0.0718,0.0737,0.0756,0.0775,0.0794,0.0812,0.0831],"pretrained_root_xy_m":[0.0,0.0008,0.0016,0.0024,0.0032,0.0041,0.0049,0.0059,0.0068,0.0079,0.0091,0.0104,0.0119,0.0135,0.0152,0.017,0.0189,0.021,0.0231,0.0253,0.0277,0.0301,0.0327,0.0354,0.0383,0.0412,0.0444,0.0477,0.0512,0.0549,0.0587,0.0627,0.0669],"calibrated_leg_joint_rmse_rad":[0.0,0.0041,0.0064,0.0081,0.0094,0.0103,0.0112,0.0119,0.0125,0.0131,0.0136,0.0141,0.0145,0.0149,0.0154,0.0158,0.0161,0.0165,0.0169,0.0172,0.0176,0.0179,0.0183,0.0187,0.019,0.0194,0.0198,0.0202,0.0205,0.0209,0.0213,0.0216,0.022],"calibrated_root_xy_m":[0.0,0.0006,0.0009,0.0014,0.0018,0.0023,0.0028,0.0033,0.0039,0.0045,0.0051,0.0057,0.0063,0.007,0.0077,0.0084,0.0092,0.01,0.0108,0.0117,0.0126,0.0135,0.0144,0.0154,0.0165,0.0175,0.0186,0.0198,0.021,0.0222,0.0235,0.0248,0.0262]};
