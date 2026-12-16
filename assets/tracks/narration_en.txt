@@ -1,0 +1,15 @@
+What if a humanoid could keep learning after it leaves the simulator?
+
+A step can look perfect in simulation and falter on a real robot. Joints wear down. Extra weight can shift its balance.
+
+Engineers often retune the simulator, retrain the controller, and test again. With URA, just minutes of motion from the robot itself can guide the update.
+
+Pretrained across more than sixty humanoid bodies, URA learns how this particular robot moves. Its world and value models predict and evaluate motions to improve the controller.
+
+Can a single walk improve other skills? On a G1 with worn joints, both GEAR-SONIC and ScaleBFM cut global tracking error by twenty-one percent across ten other motions.
+
+A specialist benefits too. For one difficult dance, four minutes of real motion data reduced global tracking error by sixty-nine percent.
+
+Here’s a different dance, captured on a real robot. After adaptation, the G1 completes the entire routine in one take.
+
+Across different bodies and controllers, learning continues after deployment.

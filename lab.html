@@ -1,0 +1,2326 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Experiments &amp; method · URA</title>
+<meta name="description" content="Explore URA on real robots and in simulation. Compare before and after adaptation, inspect the world model and test motions across 61 humanoid designs.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icon/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icon/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<script>
+(() => {
+  function legacyFilm() {
+    if (location.hash === "#film-sec") location.replace("index.html#film");
+  }
+  window.addEventListener("hashchange", legacyFilm);
+  legacyFilm();
+})();
+</script>
+<style>
+/* Layout: one reading column (~46rem) with wider media bands.
+   Colour code shared by every figure: the paper's role colours (context grey, world-model amber, action blue);
+   orange = before adaptation, blue = after adaptation / URA, green tag = filmed on a real robot. */
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --ink: #151a22;
+  --muted: #5a6475;
+  --line: #dde2ea;
+  --after: #0a66d6;
+  --after-soft: #e3eefc;
+  --before: #d0612a;
+  --before-soft: #fbe9df;
+  --wm: #c98a00;
+  --wm-fill: #fff3d1;
+  --ctx: #7d8594;
+  --ctx-fill: #eceef2;
+  --real: #0c8466;
+  --code: #eef0f4;
+  --f-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --col: 46rem;
+  --wide: 70rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1218; --surface: #171b23; --ink: #e7eaf0; --muted: #9aa3b3; --line: #2a3141;
+    --after: #5a9bff; --after-soft: #17294a; --before: #e8793f; --before-soft: #3a2316;
+    --wm: #f2b730; --wm-fill: #3a2e10; --ctx: #9aa1ae; --ctx-fill: #252a34; --real: #3cc39d; --code: #1d222b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1218; --surface: #171b23; --ink: #e7eaf0; --muted: #9aa3b3; --line: #2a3141;
+  --after: #5a9bff; --after-soft: #17294a; --before: #e8793f; --before-soft: #3a2316;
+  --wm: #f2b730; --wm-fill: #3a2e10; --ctx: #9aa1ae; --ctx-fill: #252a34; --real: #3cc39d; --code: #1d222b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 4rem;
+}
+a { color: var(--after); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--after); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; letter-spacing: -0.01em; margin: 0; }
+h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); font-weight: 700; font-stretch: 112%; line-height: 1.15; }
+h3 { font-size: 1.12rem; font-weight: 650; }
+p { margin: 0; }
+.col { max-width: var(--col); margin-inline: auto; width: 100%; }
+.wide { max-width: var(--wide); margin-inline: auto; width: 100%; }
+.eyebrow { font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.07rem; }
+.muted { color: var(--muted); }
+.small { font-size: 0.88rem; }
+b.a { color: var(--after); }
+
+/* nav */
+.nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--bg); }
+.nav-in { max-width: var(--wide); margin-inline: auto; display: flex; gap: 1.2rem; align-items: center; overflow-x: auto; scrollbar-width: none;
+  padding: 0.6rem max(16px, env(safe-area-inset-right, 0px)) 0.6rem max(16px, env(safe-area-inset-left, 0px)); }
+.nav-in::-webkit-scrollbar { display: none; }
+.nav a { font-size: 0.86rem; color: var(--muted); text-decoration: none; white-space: nowrap; }
+.nav a:hover { color: var(--ink); }
+.nav .brand { font-family: var(--f-display); font-weight: 800; font-stretch: 120%; color: var(--ink); letter-spacing: 0.02em; }
+
+/* hero */
+.hero { padding-block: 3.2rem 1rem; display: grid; gap: 1.3rem; }
+.hero h1 { font-size: clamp(2rem, 1.25rem + 3.3vw, 3.6rem); line-height: 1.05; font-weight: 800; font-stretch: 116%; max-width: 60rem; }
+.hero h1 .ura { color: var(--after); }
+.hero .sub { font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.28rem); color: var(--muted); max-width: 46rem; }
+.authors { display: grid; gap: 0.35rem; }
+.todo { border: 1px dashed var(--before); color: var(--before); background: var(--before-soft); padding: 0.4rem 0.75rem;
+  border-radius: 6px; font-size: 0.9rem; justify-self: start; }
+.links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.95rem; border-radius: 999px; font-size: 0.92rem;
+  font-weight: 500; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-decoration: none; }
+.btn[aria-disabled="true"] { color: var(--muted); cursor: default; }
+
+.film { display: grid; gap: 0.55rem; }
+.film video { display: block; width: 100%; height: auto; background: #fff; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line);
+  border-radius: 10px; overflow: hidden; }
+.stat { background: var(--surface); padding: 0.85rem 1rem; display: grid; gap: 0.1rem; align-content: start; }
+.stat b { font-family: var(--f-display); font-size: 1.5rem; font-weight: 750; font-stretch: 110%; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 0.83rem; color: var(--muted); line-height: 1.35; }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* sections */
+section { padding-block: 3.6rem 0.5rem; display: grid; gap: 1.25rem; scroll-margin-top: 3.4rem; }
+section > div { min-width: 0; }
+.head { display: grid; gap: 0.75rem; }
+.q { font-family: var(--f-display); font-stretch: 108%; font-weight: 600; color: var(--after); font-size: 1.05rem; }
+
+/* media */
+figure { margin: 0; display: grid; gap: 0.55rem; min-width: 0; }
+.frame { position: relative; border-radius: 10px; overflow: hidden; background: #ffffff; border: 1px solid var(--line); max-width: 100%; }
+.frame video, .frame img { display: block; width: 100%; height: auto; }
+.frame.dark { background: #0b0d10; }
+figcaption { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.tag { position: absolute; top: 0.5rem; right: 0.5rem; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 0.15rem 0.45rem; border-radius: 4px; color: #fff; z-index: 2; background: rgba(40, 46, 58, 0.72); }
+.tag.real { background: #0c8466; }
+.lab { position: absolute; left: 0.5rem; top: 0.5rem; font-size: 0.78rem; font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 4px; color: #fff; z-index: 2; }
+.lab.b { background: #c4561f; }
+.lab.a { background: #0a66d6; }
+.pairlab { position: absolute; inset: auto 0 0 0; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; z-index: 2; }
+.pairlab span { font-size: 0.78rem; font-weight: 600; padding: 0.22rem 0.6rem; justify-self: center; margin-bottom: 0.45rem; border-radius: 4px; color: #fff; }
+.pairlab .b { background: #c4561f; }
+.pairlab .a { background: #0a66d6; }
+.ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.ba .frame.after { border: 2px solid var(--after); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; }
+@media (max-width: 860px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--muted); }
+.legend i { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: -1px; }
+
+/* diagrams */
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram svg text { font-family: var(--f-body); fill: var(--ink); }
+.diagram svg .mut { fill: var(--muted); }
+.diagram svg .mono { font-family: var(--f-mono); }
+.node { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.node.act { fill: var(--after-soft); stroke: var(--after); }
+.node.wm { fill: var(--wm-fill); stroke: var(--wm); }
+.node.try { fill: var(--surface); stroke: var(--muted); }
+.node.frozen { fill: var(--wm-fill); stroke: var(--wm); stroke-dasharray: 5 3; }
+.fw { stroke: var(--muted); stroke-width: 1.8; fill: none; }
+.bw { stroke: var(--after); stroke-width: 2; fill: none; stroke-dasharray: 7 5; animation: flowback 1.1s linear infinite; }
+.loop { stroke: var(--muted); stroke-width: 1.8; fill: none; }
+.pulse { fill: var(--after); }
+@keyframes flowback { to { stroke-dashoffset: 24; } }
+@media (prefers-reduced-motion: reduce) { .bw { animation: none; } .pulse { display: none; } }
+.ah { fill: var(--muted); } .ah-b { fill: var(--after); }
+
+/* steps */
+.steps { display: grid; gap: 0.8rem; }
+.step { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.2rem 0.7rem; padding: 0.8rem 1rem; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); }
+.step .n { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; line-height: 1.2; grid-row: span 2; }
+.step h3 { font-size: 1rem; }
+.step p { font-size: 0.9rem; color: var(--muted); grid-column: 2; }
+.step .meta { font-family: var(--f-mono); font-size: 0.76rem; color: var(--ink); }
+.step.s1 .n { color: var(--muted); } .step.s2 .n { color: var(--wm); } .step.s3 .n { color: var(--after); }
+
+/* WAV explorer */
+.wavwrap { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 900px) { .wavwrap { grid-template-columns: minmax(0, 1fr); } }
+#wavsvg { min-width: 640px; }
+.tg { cursor: pointer; }
+.tg rect.t { transition: opacity .2s; }
+.tg.dim { opacity: 0.22; }
+.tg.sel rect.t { stroke-width: 2.6; }
+.tg text { transition: opacity .2s; }
+.lane { transition: opacity .25s; }
+.build-0 .b1, .build-0 .b2, .build-0 .b3, .build-1 .b2, .build-1 .b3, .build-2 .b3 { opacity: 0; }
+.b1, .b2, .b3 { transition: opacity .45s; }
+.maskbox { display: grid; gap: 0.6rem; }
+#masksvg { max-width: 320px; width: 100%; justify-self: center; }
+#masksvg text { font-family: var(--f-mono); font-size: 12px; fill: var(--muted); }
+#masksvg .cell { stroke: var(--line); stroke-width: 1; fill: var(--surface); }
+#masksvg .cell.on { fill: var(--ink); stroke: var(--ink); opacity: 0.72; }
+#masksvg .row.sel .cell.on { fill: var(--after); stroke: var(--after); opacity: 1; }
+#masksvg .row.dim { opacity: 0.35; }
+#masksvg .row { cursor: pointer; }
+.wavctl { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.chip { font: inherit; font-size: 0.88rem; font-weight: 600; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.chip.ctx[aria-pressed="true"] { background: var(--ctx); border-color: var(--ctx); color: #fff; }
+.chip.wm[aria-pressed="true"] { background: var(--wm); border-color: var(--wm); color: #1a1405; }
+.chip.act[aria-pressed="true"] { background: var(--after); border-color: var(--after); color: #fff; }
+.note { min-height: 5.5rem; font-size: 0.93rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; }
+details.fig { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+details.fig > summary { cursor: pointer; padding: 0.7rem 1rem; font-weight: 600; font-size: 0.93rem; }
+details.fig img { display: block; width: 100%; height: auto; background: #fff; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+
+/* pretraining flow */
+.flow { display: grid; grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 0.9fr) auto minmax(0, 0.9fr); gap: 0.8rem; align-items: center; }
+.flow .box { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.8rem 1rem; display: grid; gap: 0.15rem; }
+.flow .box b { font-family: var(--f-display); font-size: 1.45rem; font-stretch: 110%; font-weight: 750; font-variant-numeric: tabular-nums; }
+.flow .box span { font-size: 0.85rem; color: var(--muted); }
+.flow .box.wav { border-color: var(--after); background: var(--after-soft); }
+.flow .arr { color: var(--muted); font-size: 1.4rem; }
+@media (max-width: 760px) { .flow { grid-template-columns: minmax(0, 1fr); } .flow .arr { transform: rotate(90deg); justify-self: center; } }
+
+/* dance grid */
+.dgrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.8rem; }
+@media (max-width: 900px) { .dgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .dgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dgrid figure { gap: 0.3rem; }
+.dgrid figcaption { font-size: 0.82rem; line-height: 1.35; }
+.dgrid figcaption .err { font-family: var(--f-mono); font-size: 0.74rem; }
+
+/* charts & tables */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1rem 0.6rem; display: grid; gap: 0.6rem; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart svg text { font-family: var(--f-body); fill: var(--ink); }
+.chart svg .tick { fill: var(--muted); font-size: 11px; font-family: var(--f-mono); }
+.chart svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart svg .link { stroke: var(--line); stroke-width: 6; stroke-linecap: round; }
+.chart svg .m-b { fill: var(--before); stroke: var(--surface); stroke-width: 2; }
+.chart svg .m-a { fill: var(--after); stroke: var(--surface); stroke-width: 2; }
+.chart svg .val { font-size: 12px; font-family: var(--f-mono); fill: var(--ink); }
+.chart svg .hit { fill: transparent; cursor: default; }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 0.8rem; padding: 0.35rem 0.55rem; border-radius: 6px;
+  max-width: 16rem; line-height: 1.35; z-index: 5; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.5rem 0.8rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--f-mono); }
+td .dn { color: var(--after); font-weight: 600; }
+td .up { color: var(--before); font-weight: 600; }
+td .z { color: var(--muted); }
+details.more { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+details.more > summary { cursor: pointer; padding: 0.75rem 1rem; font-weight: 600; font-size: 0.95rem; }
+details.more > .tbl { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+.big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.big > div { border-left: 3px solid var(--real); padding: 0.2rem 0 0.2rem 0.9rem; display: grid; gap: 0.15rem; align-content: start; }
+.big b { font-family: var(--f-display); font-size: 1.6rem; font-weight: 750; font-stretch: 110%; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.big span { font-size: 0.87rem; color: var(--muted); }
+@media (max-width: 760px) { .big { grid-template-columns: minmax(0, 1fr); } }
+
+pre.bib { background: var(--code); border-radius: 10px; padding: 1rem; overflow-x: auto; font-family: var(--f-mono); font-size: 0.82rem; line-height: 1.55; margin: 0; }
+.copy { justify-self: start; font: inherit; font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+footer { padding-top: 3rem; font-size: 0.85rem; color: var(--muted); display: grid; gap: 0.4rem; }
+
+/* ---- v3 additions: real teaser, callout, learning stepper, curves, body picker, limits/FAQ ---- */
+.teaser { display: grid; gap: 0.55rem; }
+.teaser .frame { border: 0; }
+.callout { border-left: 3px solid var(--after); background: var(--after-soft); padding: 0.7rem 1rem; border-radius: 0 8px 8px 0; font-size: 1rem; max-width: 46rem; }
+.soft { font-weight: 400; opacity: 0.75; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.learn { display: grid; gap: 0.9rem; }
+.learn-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 760px) { .learn-body { grid-template-columns: minmax(0, 1fr); } }
+.learn-frame { aspect-ratio: 1 / 1; }
+.learn-frame video { width: 100%; height: 100%; object-fit: cover; }
+.learn-side { display: grid; gap: 0.9rem; align-content: start; }
+.stages { display: grid; gap: 0.45rem; }
+.stage { font: inherit; text-align: left; display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto; gap: 0.6rem; align-items: center;
+  padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.stage .dot { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 2px solid var(--muted); }
+.stage .t { font-weight: 600; font-size: 0.95rem; }
+.stage .r { font-family: var(--f-mono); font-size: 0.78rem; color: var(--muted); }
+.stage[aria-checked="true"] { border-color: var(--after); box-shadow: inset 0 0 0 1px var(--after); }
+.stage[aria-checked="true"] .dot { background: var(--after); border-color: var(--after); }
+.stage.fail[aria-checked="true"] { border-color: var(--before); box-shadow: inset 0 0 0 1px var(--before); }
+.stage.fail[aria-checked="true"] .dot { background: var(--before); border-color: var(--before); }
+.learn-note { font-size: 0.95rem; min-height: 1.6em; }
+#learn-lab { background: #0a66d6; }
+#learn-lab.b { background: #c4561f; }
+.curves .chart { padding-bottom: 0.4rem; }
+.chart svg .ln { fill: none; stroke-width: 1.6; }
+.chart svg .ln.ura { stroke: var(--after); stroke-width: 2.6; }
+.chart svg .band { fill: var(--after); opacity: 0.14; }
+.chart svg .axis { stroke: var(--muted); stroke-width: 1; }
+.chart svg .cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart svg .ctitle { font-size: 14px; font-weight: 600; }
+.legend .dash { display: inline-block; width: 1.4rem; height: 0; border-top: 2px dashed var(--muted); margin-right: 0.35rem; vertical-align: 3px; }
+.picker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 760px) { .picker { grid-template-columns: minmax(0, 1fr); } }
+.pick-frame { aspect-ratio: 1 / 1; }
+.pick-frame video { width: 100%; height: 100%; object-fit: cover; }
+.pick-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 0.5rem 0.8rem; font-size: 0.92rem; background: linear-gradient(transparent, rgba(255,255,255,0.92)); color: #151a22; }
+.pick-cap b { font-weight: 650; }
+.pick-cap .err { font-family: var(--f-mono); font-size: 0.8rem; color: #5a6475; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); gap: 0.35rem; max-height: 30rem; overflow-y: auto; padding: 2px; }
+.pick-grid button { padding: 0; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; aspect-ratio: 1 / 1; overflow: hidden; }
+.pick-grid button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pick-grid button[aria-selected="true"] { border: 2px solid var(--after); }
+.pick-grid button:hover { border-color: var(--ink); }
+ul.limits { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.55rem; }
+ul.limits li b { font-weight: 600; }
+.faq { display: grid; gap: 0.5rem; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.faq summary { cursor: pointer; padding: 0.7rem 1rem; font-weight: 600; font-size: 0.95rem; }
+.faq details p { padding: 0 1rem 0.85rem; font-size: 0.93rem; color: var(--muted); }
+.abs .abs-in { padding: 0 1rem 1rem; display: grid; gap: 0.7rem; font-size: 0.93rem; }
+#bibtex { gap: 1.6rem; }
+.imagwm { display: grid; gap: 0.6rem; }
+.imagwm-row { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+@media (max-width: 860px) { .imagwm-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- v3 polish: wordmark title, dark "stage" band for real hardware, sim/real markers, timeline stepper, active nav ---- */
+:root { --stage-bg: #0d1116; --stage-surface: #161c24; --stage-ink: #e9edf2; --stage-muted: #9aa5b4; --stage-line: #27303c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --stage-bg: #080b0f; --stage-surface: #121820; --stage-line: #232b36; } }
+:root[data-theme="dark"] { --stage-bg: #080b0f; --stage-surface: #121820; --stage-line: #232b36; }
+.hero h1 { display: grid; gap: 0.5rem; max-width: 62rem; }
+.hero h1 .ura { font-size: clamp(3.6rem, 2.4rem + 6vw, 7.2rem); line-height: 0.9; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; }
+.hero h1 .full { font-size: clamp(1.25rem, 1rem + 1.1vw, 2rem); line-height: 1.2; font-weight: 700; font-stretch: 108%; color: var(--ink); }
+.band-real {
+  --bg: var(--stage-bg); --surface: var(--stage-surface); --ink: var(--stage-ink); --muted: var(--stage-muted); --line: var(--stage-line);
+  --after: #6aa8ff; --after-soft: #16284a; --before: #f08b55; --before-soft: #3a2316; --real: #3fcda4;
+  background: var(--bg); color: var(--ink); margin-top: 3.2rem;
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0.4rem 3.4rem;
+}
+.band-real section { padding-top: 2.6rem; }
+.band-real .frame { border-color: var(--line); }
+.band-real figcaption b { color: var(--ink); }
+.eyebrow.real, .eyebrow.sim { display: inline-flex; align-items: center; gap: 0.5rem; }
+.eyebrow.real::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--real); box-shadow: 0 0 0 3px color-mix(in srgb, var(--real) 25%, transparent); }
+.eyebrow.sim::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 2px solid var(--muted); }
+.big.sim > div { border-left-color: var(--after); }
+.stats .stat:first-child b, .stats .stat:nth-child(2) b { color: var(--real); }
+.stages { position: relative; gap: 0.4rem; }
+.stages::before { content: ""; position: absolute; left: calc(1px + 1.2rem - 1px); top: 1.2rem; bottom: 1.2rem; width: 2px; background: var(--line); }
+.stage { position: relative; border-color: transparent; background: transparent; }
+.stage:hover { background: var(--surface); border-color: var(--line); }
+.stage .dot { background: var(--bg); position: relative; z-index: 1; }
+.stage[aria-checked="true"] { background: var(--surface); }
+.learn-frame { box-shadow: 0 1px 0 var(--line); }
+.pick-grid button { transition: transform .15s; }
+.pick-grid button:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .pick-grid button { transition: none; } .pick-grid button:hover { transform: none; } }
+.nav a.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--after); }
+.callout b { color: var(--ink); }
+h2 { max-width: 30ch; }
+/* real-robot footage carries burned-in panel titles: its tag sits in a strip above the picture, never over it */
+.frame > .tag.real { position: static; display: block; width: max-content; max-width: calc(100% - 1rem); margin: 0.4rem 0.5rem; }
+.frame.dark > .tag.real { margin: 0.4rem 0.5rem; }
+pre.bib { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ==== v4: one adaptation round, animated (pinned and scroll-driven on wide screens, looping on phones) ==== */
+.round { position: relative; }
+.round-card { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr); gap: clamp(1rem, 3vw, 2.5rem); align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: clamp(1rem, 2.4vw, 2rem); }
+@media (max-width: 899px) { .round-card { grid-template-columns: minmax(0, 1fr); } }
+.round.pin { height: 400vh; }
+.round.pin .round-stage { position: sticky; top: 52px; height: calc(100vh - 52px); height: calc(100svh - 52px); display: grid; align-items: center; }
+.round.pin .round-card { transform: scale(var(--rs, 1)); transform-origin: 50% 20%; }
+.round-svg { display: block; width: 100%; height: auto; }
+.round.pin .round-svg { max-height: calc(100svh - 150px); }
+.round-k { display: flex; gap: 0.7rem; align-items: center; font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.round-k .pill { background: var(--after-soft); color: var(--after); padding: 0.22rem 0.65rem; border-radius: 999px; font-weight: 600; }
+.round-steps { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.3rem; counter-reset: rs; }
+.round-steps li { counter-increment: rs; }
+.round-steps button { font: inherit; color: inherit; text-align: left; border: 0; background: transparent; display: grid; grid-template-columns: 2rem minmax(0, 1fr);
+  column-gap: 0.4rem; width: 100%; padding: 0.7rem 0.8rem; border-radius: 12px; cursor: pointer; opacity: 0.42; transition: opacity 0.35s, background 0.35s; }
+.round-steps button::before { content: counter(rs, decimal-leading-zero); grid-row: span 4; font-family: var(--f-mono); font-size: 0.8rem; color: var(--muted); padding-top: 0.2rem; }
+.round-steps b { font-family: var(--f-display); font-size: 1.05rem; font-weight: 650; line-height: 1.3; }
+.round-steps span { font-size: 0.88rem; color: var(--muted); line-height: 1.45; margin-top: 0.15rem; }
+.round-steps em { font-style: normal; font-family: var(--f-mono); font-size: 0.74rem; color: var(--ink); margin-top: 0.3rem; }
+.round-steps .bar { display: block; height: 2px; background: var(--line); border-radius: 2px; margin-top: 0.55rem; overflow: hidden; }
+.round-steps .bar > i { display: block; height: 100%; width: calc(var(--f, 0) * 100%); background: var(--after); }
+.round-steps li.done button { opacity: 0.7; }
+.round-steps li.on button { opacity: 1; background: color-mix(in srgb, var(--after) 8%, transparent); }
+.round-steps li.on button::before { color: var(--after); font-weight: 600; }
+.round-steps button:hover { opacity: 0.9; }
+.round-svg text { font-family: var(--f-body); fill: var(--ink); }
+.round-svg .r-t { font-family: var(--f-display); font-weight: 650; font-size: 16px; }
+.round-svg .r-s { font-size: 12.5px; fill: var(--muted); }
+.round-svg .r-xs { font-size: 10.5px; fill: var(--muted); font-family: var(--f-mono); }
+.round-svg .r-num { font-family: var(--f-mono); font-weight: 600; font-size: 14px; }
+.r-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; transition: stroke 0.4s, fill 0.4s; }
+.r-node { opacity: 0.28; transition: opacity 0.45s; }
+.r-node.on { opacity: 1; }
+.r-node.on .r-box { stroke: var(--muted); }
+.r-real.on .r-box { stroke: var(--real); }
+.r-wm.on .r-box { stroke: var(--wm); fill: var(--wm-fill); }
+.r-im.on .r-box, .r-pol.on .r-box { stroke: var(--after); fill: var(--after-soft); }
+.r-dot { fill: var(--real); }
+.r-cam { fill: var(--muted); transition: fill 0.12s; }
+.r-cam.flash { fill: var(--real); }
+.r-floor { stroke: var(--line); stroke-width: 2.5; stroke-linecap: round; }
+.r-limb { fill: none; stroke: var(--before); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.5s; }
+.r-limb-f { fill: var(--before); transition: fill 0.5s; }
+#r-bot.post .r-limb { stroke: var(--after); }
+#r-bot.post .r-limb-f { fill: var(--after); }
+.round-svg .r-badge { font-family: var(--f-mono); font-weight: 600; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--before); }
+.round-svg .r-badge.post { fill: var(--after); }
+.r-tile { fill: var(--line); transition: fill 0.2s; }
+.r-tile.on { fill: var(--real); }
+.r-track { fill: var(--line); }
+.r-fill { fill: var(--before); transition: fill 0.5s; }
+.r-fill.post { fill: var(--after); }
+.r-cell { fill: var(--line); }
+.r-cell.on { fill: var(--after); }
+.r-wbar { fill: var(--after); opacity: 0.6; }
+.r-ar { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.r-grad, .r-back { stroke: var(--after); stroke-width: 2.6; }
+.r-ahf { fill: var(--muted); }
+.r-ahb { fill: var(--after); }
+.round-svg .r-gl { font-style: italic; font-weight: 600; font-size: 13px; fill: var(--after); transition: opacity 0.3s; }
+#r-pk circle { fill: var(--real); }
+.round-now { display: none; }
+@media (max-width: 899px) {
+  .round-svg { order: -1; max-width: 34rem; justify-self: center; }
+  .round-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0.8rem; }
+  .round-steps button { display: block; padding: 0.35rem 0.2rem; opacity: 0.5; }
+  .round-steps button::before { display: block; }
+  .round-steps b, .round-steps span, .round-steps em { display: none; }
+  .round-steps li.on button { background: transparent; }
+  .round-now { display: grid; gap: 0.2rem; min-height: 7.6rem; margin-top: 0.6rem; }
+  .round-now b { font-family: var(--f-display); font-size: 1.1rem; font-weight: 650; }
+  .round-now span { color: var(--muted); font-size: 0.93rem; line-height: 1.45; }
+  .round-now em { font-style: normal; font-family: var(--f-mono); font-size: 0.76rem; }
+}
+
+/* ==== v5: media without frames, white margins or burned-in paper titles ==== */
+.frame { border: 0; }
+.frame:not(.dark) { box-shadow: none; background: #fff; }
+.band-real .frame { box-shadow: none; }
+.ba .frame.after { border: 0; }
+.src { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--real); margin-right: 0.3rem; vertical-align: 0.08em; font-weight: 500; }
+.src.real::before { content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--real); }
+.trilab { position: absolute; inset: 0 0 auto 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); pointer-events: none; z-index: 2; }
+.trilab span, .rowlab span { justify-self: start; margin: 0.55rem 0 0 0.55rem; font-size: 0.74rem; font-weight: 600; padding: 0.16rem 0.6rem; border-radius: 999px;
+  background: rgba(15, 18, 24, 0.72); color: #fff; line-height: 1.4; }
+.trilab .b, .rowlab .b { background: #c4561f; }
+.trilab .a, .rowlab .a { background: #0a66d6; }
+@media (max-width: 560px) { .trilab span, .rowlab span { font-size: 0.62rem; margin: 0.3rem 0 0 0.3rem; padding: 0.08rem 0.4rem; } }
+.grid-et1 { display: grid; }
+.strips { gap: 0.55rem; }
+.strips-row { display: grid; grid-template-columns: minmax(0, 842fr) minmax(0, 983fr); gap: 0.6rem; }
+@media (max-width: 760px) { .strips-row { grid-template-columns: minmax(0, 1fr); } }
+.strip { position: relative; border-radius: var(--r); overflow: hidden; background: var(--stage-bg); }
+.strip img { display: block; width: 100%; height: auto; }
+.rowlab { position: absolute; inset: 0; display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); pointer-events: none; }
+.rowlab span { align-self: start; margin: 0.4rem 0 0 0.4rem; font-size: 0.68rem; padding: 0.1rem 0.5rem; }
+
+/* ==== v6: product-page look. Centred statements, generous space, full-bleed black chapters for real hardware,
+        rounded media tiles, scroll-told scenes. Phone first: everything stacks at <735px. ==== */
+:root {
+  --bg: #ffffff; --surface: #f5f5f7; --ink: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
+  --after: #0071e3; --after-soft: #e8f0fb; --before: #d4581c; --before-soft: #fbeadf; --real: #14955f;
+  --wm: #c98a00; --wm-fill: #fff4d6; --ctx: #86868b; --ctx-fill: #ededf0; --code: #f5f5f7;
+  --f-display: "Inter Tight", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gx: max(20px, env(safe-area-inset-left, 0px)); --w6: 1180px; --copy6: 1000px; --r6: 28px;
+  --sec6: clamp(88px, 11vw, 160px); --ease6: cubic-bezier(.28, .11, .32, 1); --navh: 52px;
+  --nav-bg: rgba(251, 251, 253, 0.8);
+  --r: var(--r6); --rs: 14px; --shadow: none; --stage-bg: #000;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #000000; --surface: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+  --after: #2997ff; --after-soft: #0c2744; --before: #ff8a4c; --before-soft: #3a2214; --real: #30d158;
+  --wm: #ffcc4d; --wm-fill: #3a2e10; --ctx: #98989d; --ctx-fill: #2c2c2e; --code: #161617; --nav-bg: rgba(22, 22, 23, 0.8); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #000000; --surface: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #38383a;
+  --after: #2997ff; --after-soft: #0c2744; --before: #ff8a4c; --before-soft: #3a2214; --real: #30d158;
+  --wm: #ffcc4d; --wm-fill: #3a2e10; --ctx: #98989d; --ctx-fill: #2c2c2e; --code: #161617; --nav-bg: rgba(22, 22, 23, 0.8); color-scheme: dark; }
+body { padding: 0; font-family: var(--f-body); font-size: 17px; line-height: 1.47; letter-spacing: -0.011em; -webkit-font-smoothing: antialiased;
+  overflow-x: clip; background: var(--bg); color: var(--ink); }
+body::before { background: var(--nav-bg); }
+.wrap6 { width: min(var(--w6), calc(100% - 2 * var(--gx))); margin-inline: auto; }
+.wide6 { width: min(1480px, calc(100% - 2 * var(--gx))); margin-inline: auto; }
+.copy6 { width: min(var(--copy6), calc(100% - 2 * var(--gx))); }
+.center { text-align: center; margin-inline: auto; }
+.dark6 { --bg: #000000; --surface: #161617; --ink: #f5f5f7; --muted: #a1a1a6; --line: #2c2c2e; --after: #2997ff; --after-soft: #0c2744;
+  --before: #ff8a4c; --before-soft: #3a2214; --real: #30d158; background: #000; color: var(--ink); color-scheme: dark; }
+.band6 { background: var(--surface); }
+.band6 .chart, .band6 .round-card, .band6 .learn .stage[aria-checked="true"] { background: var(--bg); }
+
+/* nav: thin frosted bar, brand left, a blue pill on the right; phones keep only brand + pill */
+.nav { margin: 0; background: var(--nav-bg); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent); color: var(--ink); }
+.nav-in { max-width: var(--w6); height: var(--navh); gap: 1.5rem; padding: 0 var(--gx); align-items: center; }
+.nav a { font-size: 12.5px; color: var(--ink); opacity: 0.78; padding: 0; border-radius: 0; background: none; letter-spacing: -0.01em; }
+.nav a:hover { opacity: 1; background: none; }
+.nav a.on { opacity: 1; background: none; box-shadow: none; }
+.nav .brand { font-family: var(--f-display); font-size: 21px; font-weight: 600; letter-spacing: -0.02em; opacity: 1; margin-right: auto;
+  background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--ink); }
+.nav .cta { background: var(--after); color: #fff; opacity: 1; padding: 5px 13px; border-radius: 980px; font-weight: 500; }
+.nav .cta:hover { background: color-mix(in srgb, var(--after) 88%, #000); }
+@media (max-width: 860px) { .nav-in a:not(.brand):not(.cta) { display: none; } }
+
+/* type */
+.kicker { font: 600 clamp(17px, 0.7vw + 13px, 22px)/1.2 var(--f-display); letter-spacing: -0.01em; color: var(--muted); margin: 0 0 0.5rem; }
+.kicker.real { color: var(--real); display: inline-flex; align-items: center; gap: 0.5rem; }
+.kicker.real::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--real); animation: rec 2.2s ease-in-out infinite; }
+@keyframes rec { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--real) 55%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
+.hx { font: 600 clamp(38px, 5.2vw + 8px, 80px)/1.05 var(--f-display); letter-spacing: -0.028em; margin: 0 0 0.35em; max-width: none; text-wrap: balance; }
+.hl6 { font: 600 clamp(28px, 2.6vw + 14px, 48px)/1.1 var(--f-display); letter-spacing: -0.02em; margin: 0 0 0.45em; max-width: none; text-wrap: balance; }
+.lede6 { font-size: clamp(17px, 0.5vw + 15px, 21px); line-height: 1.42; letter-spacing: 0.002em; color: var(--muted); max-width: 38em; margin-inline: auto; text-wrap: pretty; }
+.lede6.small6 { font-size: clamp(15px, 0.3vw + 14px, 17px); }
+.lede6 i { font-style: normal; color: var(--ink); }
+@media (max-width: 734px) { .hx br, .hl6 br, .h-title br, .st-text br { display: none; } }
+
+/* hero */
+.hero6 { padding-block: clamp(56px, 7vw, 104px) clamp(64px, 8vw, 120px); display: grid; gap: 0; }
+.hero6 .kicker { font-size: clamp(21px, 1vw + 16px, 28px); color: var(--ink); }
+.h-title { font: 600 clamp(46px, 6.2vw + 6px, 104px)/1.02 var(--f-display); letter-spacing: -0.035em; margin: 0.1em 0 0.3em;
+  background: linear-gradient(180deg, var(--ink) 40%, color-mix(in srgb, var(--ink) 62%, var(--after))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.h-sub { font: 600 clamp(17px, 0.8vw + 13px, 24px)/1.3 var(--f-display); letter-spacing: -0.012em; margin: 0 auto 0.8em; max-width: 30em; text-wrap: balance; }
+.h-cta { display: flex; flex-wrap: wrap; gap: 0.8rem 1.8rem; justify-content: center; align-items: center; margin-top: 1.8rem; }
+.pill { background: var(--after); color: #fff; padding: 12px 24px; border-radius: 980px; font-size: 17px; text-decoration: none; transition: background .2s; }
+.pill:hover { background: color-mix(in srgb, var(--after) 88%, #000); }
+.more6 { color: var(--after); text-decoration: none; font-size: 17px; }
+a.more6::after { content: " \203A"; }
+a.more6:hover { text-decoration: underline; }
+.hero6 .authors { margin-top: 2rem; justify-items: center; }
+.hero6 .todo { justify-self: center; border-radius: 980px; font-size: 13px; padding: 4px 12px; background: transparent; }
+.hero6 .links { justify-content: center; margin-top: 0.8rem; gap: 0.5rem; }
+.hero6 .btn { font-size: 13px; padding: 5px 12px; background: var(--surface); border: 0; }
+
+.h-media { margin-top: clamp(40px, 5vw, 72px); }
+
+/* media tiles */
+.tile { border-radius: var(--r6) !important; border: 0 !important; overflow: hidden; box-shadow: none !important; }
+@media (max-width: 734px) { :root { --r6: 18px; } }
+figure { gap: 14px; }
+figcaption { font-size: 14px; line-height: 1.45; color: var(--muted); max-width: 62em; }
+figcaption.center { text-align: center; }
+figcaption b { color: var(--ink); font-weight: 600; }
+.src { color: var(--muted); }
+.src.real { color: var(--real); }
+.tag { border-radius: 980px; background: rgba(29, 29, 31, 0.62); backdrop-filter: blur(6px); font-family: var(--f-body); letter-spacing: 0.02em; text-transform: none; font-size: 11px; font-weight: 500; }
+.lab { border-radius: 980px; font-size: 12px; padding: 3px 10px; }
+.pairlab span, .trilab span, .rowlab span { border-radius: 980px; font-weight: 500; }
+
+/* sections */
+section.sec6 { padding-block: var(--sec6); display: grid; gap: 28px; scroll-margin-top: var(--navh); }
+section.sec6.tight { padding-block: calc(var(--sec6) * 0.5); }
+.head6 { margin-bottom: clamp(16px, 3vw, 40px); }
+.sub6 { margin-top: clamp(56px, 7vw, 110px); }
+.grid2 { gap: 20px; }
+.grid3 { gap: 20px; }
+.dark6 .sec6 { padding-block: var(--sec6); }
+
+/* stats: big numerals, no boxes */
+.stats6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 36px 28px; margin-top: clamp(32px, 4vw, 56px);
+  text-align: center; background: none; border: 0; }
+.stats6 > div { display: grid; gap: 8px; align-content: start; justify-items: center; }
+.stats6 b { white-space: nowrap; font: 600 clamp(40px, 3.6vw + 16px, 72px)/1 var(--f-display); letter-spacing: -0.035em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stats6 b small { font-size: 0.42em; letter-spacing: -0.01em; margin-left: 0.12em; font-weight: 600; }
+.stats6 span { font-size: 15px; line-height: 1.4; color: var(--muted); max-width: 19em; }
+.hero6 .stats6 b { background: linear-gradient(120deg, var(--after), color-mix(in srgb, var(--after) 40%, var(--real))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.dark6 .stats6 b { color: #f5f5f7; }
+
+/* statements: a single question, very large, gradient ink */
+.statement { min-height: 62vh; display: grid; place-items: center; padding-block: clamp(64px, 10vw, 140px); }
+.st-text { font: 600 clamp(44px, 7vw + 6px, 112px)/1.02 var(--f-display); letter-spacing: -0.04em; text-align: center; margin: 0; text-wrap: balance;
+  background: linear-gradient(100deg, var(--ink) 25%, var(--after) 70%, color-mix(in srgb, var(--after) 50%, var(--real))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+
+/* details: centred link-style summary */
+details.more6 { background: none; border: 0; }
+details.more6 > summary { list-style: none; cursor: pointer; text-align: center; color: var(--after); font-size: 17px; padding: 8px; }
+details.more6 > summary::-webkit-details-marker { display: none; }
+details.more6 > summary::after { content: " \2304"; }
+details.more6[open] > summary::after { content: " \2303"; }
+details.more6 .tbl { border: 0; border-radius: 18px; background: var(--surface); margin-top: 12px; }
+details.more6.abs { margin-bottom: 3rem; }
+details.more6.abs > summary { text-align: left; padding-left: 0; }
+.abs-in { padding: 0.6rem 0 0; color: var(--muted); }
+
+/* how it works: the round card sits on the page grey */
+.round-card { background: var(--surface); border: 0; box-shadow: none; border-radius: var(--r6); }
+.round-k .pill { padding: 0.22rem 0.65rem; font-size: 0.72rem; color: var(--after); background: var(--after-soft); border-radius: 980px; }
+.round-steps b { font-family: var(--f-display); }
+
+/* step 3 up close: a scene that opens up and builds as you scroll (wide screens), plays itself on phones */
+.imx { position: relative; }
+.imx.pin { height: 320vh; }
+.imx-stage { position: relative; }
+.imx.pin .imx-stage { position: sticky; top: var(--navh); height: calc(100vh - var(--navh)); height: calc(100svh - var(--navh)); overflow: hidden; }
+.imx-card { display: flex; flex-direction: column; justify-content: center; align-items: center; background: var(--surface);
+  padding: clamp(28px, 4vw, 56px) var(--gx); width: min(var(--w6), calc(100% - 2 * var(--gx))); margin-inline: auto; border-radius: var(--r6); }
+.imx.pin .imx-card { position: absolute; inset: 0; width: auto; border-radius: 0;
+  clip-path: inset(var(--iy, 10%) var(--ix, 12%) var(--iy, 10%) var(--ix, 12%) round var(--ir, 28px)); }
+.imx-head { text-align: center; }
+.imx.pin .imx-head { opacity: var(--ho, 0); transform: translateY(calc((1 - var(--ho, 0)) * 16px)); }
+.imx-svg { display: block; width: min(1000px, 100%); height: auto; margin-top: clamp(20px, 3vw, 40px); }
+.imx.pin .imx-svg.h { max-height: calc(100svh - 360px); }
+.imx-svg.v { display: none; }
+.imx-foot { margin-top: 1.2rem; font-size: 15px; color: var(--muted); text-align: center; }
+@media (max-width: 734px) { .imx-svg.h { display: none; } .imx-svg.v { display: block; max-width: 360px; } }
+.imx-svg text { font-family: var(--f-body); fill: var(--ink); }
+.imx-svg .ix-t { font-family: var(--f-display); font-weight: 600; font-size: 22px; letter-spacing: -0.01em; }
+.imx-svg .ix-s { font-size: 14px; fill: var(--muted); }
+.ix-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; transition: fill .5s var(--ease6), stroke .5s var(--ease6); }
+.ix-n { opacity: 0.18; transition: opacity .5s var(--ease6); }
+.ix-n.on { opacity: 1; }
+.ix-act.on .ix-box { stroke: var(--after); fill: var(--after-soft); }
+.ix-wm.on .ix-box { stroke: var(--wm); fill: var(--wm-fill); }
+.ix-im.on .ix-box { stroke: var(--after); }
+.ix-cell { fill: var(--line); }
+.ix-cell.on { fill: var(--after); }
+.ix-track { fill: var(--line); }
+.ix-fill { fill: var(--after); }
+.ix-ar { fill: none; stroke: var(--ctx); stroke-width: 1.6; }
+.ix-ah { fill: var(--ctx); }
+.ix-ahb { fill: var(--after); }
+.ix-bp { fill: none; stroke: var(--after); stroke-width: 3; stroke-linecap: round; }
+.imx-svg .ix-bl { font-family: var(--f-display); font-weight: 600; font-size: 17px; fill: var(--after); opacity: 0; transition: opacity .4s; }
+.imx-svg .ix-bl.on { opacity: 1; }
+
+/* world model, engine, WAV blocks on the product grid */
+.imagwm-row { gap: 20px; }
+.chart, .diagram, .note { border: 0; box-shadow: none; border-radius: 22px; background: var(--surface); }
+.eng6 .chart { max-width: 52rem; margin-inline: auto; }
+.wavctl { justify-content: center; }
+.chip { border-radius: 980px; border-color: var(--line); background: var(--bg); font-weight: 500; }
+.chip[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* learning */
+.learn { gap: 24px; }
+.learn-frame { background: #fff; }
+.tabs.center { justify-content: center; }
+.legend.center { justify-content: center; }
+.stages::before { background: var(--line); }
+
+/* picker, grids */
+.pick-grid button { border: 0; border-radius: 12px; background: #fff; }
+.pick-grid button[aria-selected="true"] { box-shadow: 0 0 0 2px var(--after); }
+.dgrid { gap: 16px; }
+.dgrid .frame { border-radius: 18px; }
+.ba { gap: 12px; }
+
+/* limits + FAQ */
+.lim6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+@media (max-width: 734px) { .lim6 { grid-template-columns: minmax(0, 1fr); } }
+.lim6 > div { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
+.lim6 b { font: 600 19px/1.3 var(--f-display); letter-spacing: -0.01em; }
+.lim6 span { color: var(--muted); font-size: 16px; }
+.faq { gap: 0; margin-top: clamp(40px, 5vw, 64px); }
+.faq details { background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; }
+.faq summary { list-style: none; display: flex; justify-content: space-between; gap: 1rem; padding: 20px 0; font: 600 clamp(17px, 0.5vw + 14px, 21px)/1.3 var(--f-display); letter-spacing: -0.01em; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-weight: 300; font-size: 1.4em; line-height: 0.8; color: var(--muted); transition: transform .3s var(--ease6); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 20px; font-size: 17px; color: var(--muted); }
+
+/* film + end card */
+.film .frame { background: #000; }
+.endcard { text-align: center; padding-top: clamp(80px, 10vw, 160px); }
+.end-ura { font: 700 clamp(96px, 16vw, 240px)/0.9 var(--f-display); letter-spacing: -0.05em; margin: 0;
+  background: linear-gradient(100deg, #8fc0ff 0%, #2997ff 45%, #30d158 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.end-line { margin-top: 1.2rem; color: var(--muted); font-size: clamp(17px, 0.6vw + 14px, 22px); }
+
+/* BibTeX + footer */
+pre.bib { border-radius: 18px; background: var(--surface); }
+.copy { border-radius: 980px; border: 0; background: var(--surface); padding: 8px 16px; margin-top: 12px; }
+.foot6 { background: var(--surface); color: var(--muted); font-size: 12px; padding-block: 18px 28px; border-top: 1px solid var(--line); }
+.foot6 b { color: var(--ink); font-weight: 500; }
+
+/* reveal: rise and fade once (no JS or reduced motion: shown as is) */
+html.rv6 .rv { opacity: 0; transform: translateY(28px); transition: opacity 1s var(--ease6), transform 1s var(--ease6); }
+html.rv6 .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { html.rv6 .rv { opacity: 1; transform: none; transition: none; } .kicker.real::before { animation: none; } }
+
+/* phones: wide diagrams scroll sideways inside their card; say so */
+@media (max-width: 734px) {
+  .wavwrap > .diagram:first-child { overflow-x: auto; -webkit-overflow-scrolling: touch; position: relative; }
+  .wavwrap > .diagram:first-child::before { content: "Swipe the diagram \2194"; display: block; position: sticky; left: 0; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+}
+
+/* colour key under overlay (ghost) videos */
+.ghostkey { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.ghostkey span { display: inline-flex; align-items: center; gap: 8px; }
+.ghostkey span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }
+.ghostkey .g::before { background: #c3c8d0; opacity: .7; }
+.ghostkey .b::before { background: #ee6626; }
+.ghostkey .a::before { background: #1a8cff; }
+
+/* world model row: the clip and the error chart share one height; the caption sits under both */
+.imagwm-row { align-items: stretch; }
+.imagwm-row .wm-vid { margin: 0; display: flex; }
+.imagwm-row .wm-vid .frame { flex: 1; display: flex; align-items: center; background: #0f1a2b; }
+.imagwm-row .wm-vid video { width: 100%; height: auto; display: block; }
+.imagwm-row .chart { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 22px 24px; margin: 0; }
+.imagwm-row .chart svg { width: 100%; height: auto; }
+.imagwm-row .chart p { margin: 0; }
+.wm-cap { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 14px 0 0; max-width: 62em; }
+.wm-cap b { color: var(--ink); font-weight: 600; }
+
+/* math subscripts (a_t, s_t+1, pi_theta): small and low, never stretching the line */
+sub, sup { font-size: 0.62em; line-height: 0; position: relative; vertical-align: baseline; }
+sub { bottom: -0.28em; } sup { top: -0.5em; }
+.chip sub { font-size: 0.6em; }
+
+/* side-by-side boxes share top and bottom edges (wide screens; phones stack) */
+@media (min-width: 761px) {
+  /* real: 1280x720 next to 900x800 -> columns in proportion to aspect ratio, so both clips are the same height uncropped */
+  #real .grid2 { grid-template-columns: minmax(0, 1.58fr) minmax(0, 1fr); align-items: start; }
+  #real .grid2 .frame { display: block; aspect-ratio: auto; height: auto; }
+  #real .grid2 .frame video { display: block; width: 100%; height: auto; }
+  .learn-body { align-items: stretch; }
+  .learn-side { display: flex; flex-direction: column; gap: 0.9rem; }
+  .learn-side > :nth-child(2) { margin-top: auto; }
+  .picker { align-items: stretch; }
+  .pick-grid { max-height: none; overflow: visible; grid-auto-rows: 1fr; align-content: stretch; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .pick-grid button { aspect-ratio: auto; }
+  .pick-grid button img { object-fit: contain; }
+}
+@media (min-width: 901px) {
+  .wavwrap { align-items: stretch; }
+  .wavwrap > .diagram:first-child { display: flex; flex-direction: column; justify-content: center; }
+  .maskbox { grid-template-rows: auto 1fr; }
+}
+
+/* authors */
+.hero6 .authors { gap: 10px; max-width: 46em; margin-inline: auto; }
+.au-list { margin: 0; font-size: 17px; line-height: 1.6; color: var(--ink); text-wrap: balance; }
+.au { white-space: nowrap; }
+.aff-list { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 16px; font-size: 13px; color: var(--muted); }
+.aff-list span { white-space: nowrap; }
+@media (max-width: 734px) { .au-list { font-size: 15px; } .aff-list { font-size: 12px; gap: 2px 12px; } }
+
+/* puppet: wide clip on desktop, square re-render on phones (the hidden one never loads) */
+.puppet-s { display: none; }
+@media (max-width: 734px) { .puppet-w { display: none; } .puppet-s { display: block; } }
+#puppet figcaption { max-width: 60em; }
+.tblnote { font-size: 13px; color: var(--muted); margin: 10px 4px 0; }
+
+/* real: dance before/after picker (2-up video, labels per half) */
+.balab { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); pointer-events: none; z-index: 2; }
+.balab span { justify-self: start; align-self: start; margin: 0.55rem 0 0 0.55rem; font-size: 0.74rem; font-weight: 600; padding: 0.16rem 0.6rem; border-radius: 999px;
+  background: rgba(15, 18, 24, 0.72); color: #fff; line-height: 1.4; }
+.balab .b { background: #c4561f; }
+.balab .a { background: #0a66d6; }
+@media (max-width: 734px) {
+  /* phones stack the two halves, so the labels stack too */
+  .balab { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) { .balab span { font-size: 0.62rem; margin: 0.3rem 0 0 0.3rem; padding: 0.08rem 0.4rem; } }
+.dancechips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dancechips .chip { font-size: 13px; padding: 6px 14px; }
+@media (max-width: 734px) {
+  .dancechips { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; padding-bottom: 2px; }
+  .dancechips::-webkit-scrollbar { display: none; }
+  .dancechips .chip { flex: 0 0 auto; }
+}
+.au-note { font-size: 13px; line-height: 1.4; color: var(--muted); margin: 4px 0 0; }
+
+/* Technical companion. Keep the shared before, after and reference colours. */
+@font-face{font-family:Inter;src:url("assets/fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url("assets/fonts/inter-tight.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root[data-theme="light"] {
+  --ink:#0f1b26;--muted:#4c6070;--real:#117668;--line:#d1dbe1;--surface:#f3f7f8;
+  --navh:72px;--gx:max(clamp(20px,5.5vw,120px),env(safe-area-inset-left));
+  --r6:clamp(12px,1.4vw,22px);--sec6:clamp(74px,7.4vw,122px);
+  --f-mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+body{margin:0;letter-spacing:-.016em}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+#top{scroll-margin-top:var(--navh)}
+.lab-nav{background:rgba(255,255,255,.96);border-color:#dfe6ea}
+.lab-bar{width:min(1450px,100% - 2 * var(--gx));height:var(--navh);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.lab-brand,.lab-home{display:inline-flex;align-items:center;gap:12px;flex:none}
+.lab-brand img:first-child{width:clamp(49px,4.6vw,76px)}
+.lab-brand img:last-child{width:clamp(93px,9.3vw,157px)}
+.lab-brand i{display:block;width:1px;height:18px;background:#94a5b180}
+.lab-nav .lab-brand,.lab-nav .lab-home{opacity:1}
+.lab-nav .lab-home,.lab-foot a{font-size:14px;font-weight:550;gap:9px;line-height:1.2}
+.lab-home span,.lab-foot span{font-size:18px}
+.lab-nav .nav-in{padding:0;gap:clamp(12px,1.65vw,32px);margin:auto;scroll-padding-inline:10px}
+.lab-nav .nav-in a[href]{display:flex;align-items:center;opacity:1;font-size:14px;font-weight:480;letter-spacing:-.016em;color:var(--muted);height:100%;padding:0 2px}
+.lab-nav .nav-in a.on,.lab-nav .nav-in a:hover,.lab-home:hover{color:var(--real)}
+.lab-nav .nav-in a.on{box-shadow:inset 0 -2px var(--real)}
+.lab-nav a:focus-visible{outline-offset:-2px}
+.hero6{padding-block:clamp(42px,5vw,84px) var(--sec6)}
+.lab-intro .lab-label{display:flex;gap:12px;align-items:center;color:var(--real);font-weight:650;text-transform:uppercase;font-size:clamp(11px,.9vw,14px);letter-spacing:.11em}
+.lab-label::before{content:"";width:28px;height:2px;background:currentColor}
+.lab-intro h1{font:515 clamp(46px,6.2vw,98px)/1.04 var(--f-display);letter-spacing:-.041em;margin:.19em 0 .24em;text-wrap:balance}
+.lab-intro h1 span{color:var(--real)}
+.lab-intro p:last-child{font-size:clamp(16px,1.34vw,22px);line-height:1.52;color:var(--muted);max-width:43em;text-wrap:pretty}
+.hero6 .h-media{margin-top:clamp(26px,2.9vw,45px)}
+#teaser{aspect-ratio:1280 / 666;height:auto}
+.hero6 .stats6 b{background:none;-webkit-text-fill-color:var(--real);color:var(--real)}
+.dark6{background:#0b1721;--bg:#0b1721;--surface:#142530;--line:#344854;--muted:#c1cdd7;--real:#75e3c3}
+.hx,.hl6,.st-text{font-weight:535;letter-spacing:-.033em}
+.hx{font-size:clamp(34px,4.6vw,70px)}
+.hl6{font-size:clamp(27px,3.1vw,45px)}
+.kicker{font-family:var(--f-body);text-transform:uppercase;font-size:13px;letter-spacing:.095em}
+.lede6{letter-spacing:-.012em;line-height:1.52}
+#real .strips{max-width:780px}
+#real .strips-row{grid-template-columns:minmax(0,1fr)}
+.round.pin .round-stage{top:var(--navh);height:calc(100svh - var(--navh))}
+.lab-foot{background:#0b1721;color:#fff;padding:clamp(34px,4vw,68px) 0}
+.lab-foot div{display:flex;align-items:center;gap:clamp(22px,3vw,50px);flex-wrap:wrap}
+.lab-foot .lab-brand{margin-right:auto;gap:14px}
+.lab-foot p{border-top:1px solid #344854;padding-top:1.6em;margin-top:2.3em;color:#c1cdd7;font-size:14px}
+.lab-foot a{color:inherit;text-decoration:none;display:flex;align-items:center}
+.lab-foot a:hover{color:#75e3c3}
+@media(max-width:1070px){
+  :root[data-theme="light"]{--navh:102px}
+  .lab-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:58px 44px;gap:0}
+  .lab-nav .nav-in{grid-area:2/1/3/3;gap:22px;justify-self:stretch;height:44px;max-width:none;margin:0}
+  .lab-nav .lab-home{grid-area:1/2;justify-self:end}
+  .lab-nav .lab-brand{justify-self:start}
+}
+@media(max-width:734px){
+  .lab-nav .nav-in a[href],.lab-nav .lab-home{font-size:13px}
+  .lab-nav .nav-in{gap:17px}
+  .lab-foot .lab-brand{width:100%}
+  .hero6 .stats6{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 15px}
+  .hero6 .stats6 b{font-size:clamp(32px,8vw,46px)}
+  .hero6 .stats6 span{font-size:14px}
+  .lab-intro h1{font-size:clamp(44px,9vw,64px);margin:.3em 0}
+  .lab-label::before{width:18px}
+}
+@media(max-width:370px){
+  .lab-brand,.lab-nav .lab-home{gap:6px}
+  .lab-brand img:last-child{width:80px}
+  .lab-intro .lab-label{font-size:10px}
+}
+@media(max-width:630px){
+  .lab-nav .nav-in{mask-image:linear-gradient(to left,transparent,#000 28px);padding-right:28px}
+  .lab-nav .nav-in:focus-within{mask-image:none}
+}
+/* compact "Looking ahead" preview (puppet), kept smaller than the main sections */
+.peek6 .hx{font-size:clamp(28px,3vw,44px)}
+.peek6 .lede6{max-width:46em;margin-inline:auto}
+.peek6 figure.wide6{max-width:min(820px,92vw);margin-inline:auto}
+
+/* Shared transport and per-robot captions for the zero-shot excerpts. */
+#agile-motion{scroll-margin-top:calc(var(--navh) + 24px);margin-top:clamp(32px,4vw,64px)}
+#agile-motion .agile-screen{aspect-ratio:3/1;cursor:pointer}
+#agile-motion .agile-screen [hidden]{display:none}
+#agile-motion .agile-screen:after{content:"";position:absolute;inset:9% 33.333%;border-inline:1px solid #e7edf0;pointer-events:none}
+#agile-motion .agile-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#agile-motion .agile-bar span{color:var(--real);font-size:14px;font-weight:550}
+#agile-motion .agile-bar div{display:flex;gap:9px}
+#agile-motion button{appearance:none;min-width:73px;min-height:36px;border-radius:99px;border:1px solid #b7c7cf;background:transparent;color:var(--ink);cursor:pointer;padding:6px 14px;font:520 14px Inter,Arial,sans-serif}
+#agile-motion button:first-child{color:#fff;background:#102333;border-color:#102333}
+#agile-motion button:hover{border-color:var(--real);color:var(--real);background:#e4f2f0}
+#agile-motion button:focus-visible{outline:3px solid #0b8976;outline-offset:3px}
+#agile-motion figcaption{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:14px auto 0;max-width:none;width:100%;font-size:15px}
+#agile-motion figcaption b,#agile-motion figcaption span{display:block}
+#agile-motion figcaption b{font-weight:580;margin-bottom:3px}
+#agile-motion figcaption p{grid-column:1/-1;margin:14px 0 0;color:var(--muted);font-size:13px}
+@media(max-width:620px){
+ #agile-motion .agile-bar span{font-size:12px}
+ #agile-motion button{min-width:60px;padding:6px 10px;font-size:12px}
+ #agile-motion .agile-bar div{gap:6px}
+ #agile-motion figcaption{font-size:12px;line-height:1.4;margin-top:11px}
+ #agile-motion figcaption b{font-size:clamp(11px,2.9vw,14px);white-space:nowrap}
+ #agile-motion figcaption span{font-size:12px}
+ #agile-motion figcaption p{font-size:12px}
+}
+
+/* Separate hardware protocols and keep the prediction key aligned with the video. */
+#generalists,#specialist,#h-wmi,#h-eng{scroll-margin-top:calc(var(--navh) + 34px)}
+#real .transfer-stats{max-width:730px;margin-top:4px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#real .transfer-stats b{color:var(--real)}
+#real .lab-context{font-size:clamp(16px,1.35vw,20px);color:var(--muted);line-height:1.55;text-wrap:pretty}
+#real .tblnote{font-size:14px;color:var(--muted);line-height:1.6;margin-top:16px}
+.imagwm-row .wm-vid{flex-direction:column;min-width:0}
+.wm-key{display:grid;width:100%;max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:clamp(12px,1.2vw,16px);font-weight:600}
+.wm-key span:nth-child(2){color:#a64e0b}
+.wm-key span:last-child{color:#1168b2}
+.wm-cap,.wm-method{font-size:15px;line-height:1.6;max-width:66em;margin:16px auto 0;text-wrap:pretty}
+.wm-method summary{cursor:pointer;font-weight:600;color:var(--real)}
+.wm-method p{color:var(--muted);margin-top:9px}
+/* Keep the three interpretations visible at phone size, outside the frames. */
+#h-wmi,#h-eng{scroll-margin-top:calc(var(--navh) + 86px)}
+#h-wmi.rv,#h-eng.rv{transform:none!important}
+.imagwm-row .wm-vid #wmWalk{display:block;flex:none;position:relative;width:100%;overflow:hidden;aspect-ratio:1280/584}
+.imagwm-row #wmWalk video{height:auto;max-height:none;position:absolute;left:0;top:-13.7%;width:100%;cursor:pointer}
+.walk-controls{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.walk-controls button{font-size:14px;line-height:1.3;padding:10px 15px;border-radius:30px;border:1px solid #c8d3db;color:#194553;font-weight:550;cursor:pointer}
+.walk-controls button:hover,.walk-controls button[aria-pressed=true]{background:#e4f5f0;border-color:#0a7467;color:#08594e}
+#freezeNote{margin:13px auto 0;font-size:15px;line-height:1.5;text-wrap:pretty;max-width:54ch}
+@media(max-width:520px){.walk-controls button{padding:10px 12px;font-size:13px}.walk-controls{gap:9px}.wm-key{font-size:11px}}
+
+/* Compact lab navigation and consistently legible comparisons. */
+.lab-home .home-label,.home-label span{font-size:inherit}
+.lab-home .home-label{text-transform:none}
+.lab-toggle,.lab-nav .nav-in a.lab-extra[href],.engine-phone{display:none}
+.lab-toggle{border-radius:99px;padding:9px 13px;font:550 13px Inter,sans-serif;color:#fff;background:#0b1721;border:0;cursor:pointer}
+.lab-toggle[aria-expanded=true] span{transform:rotate(180deg)}
+.lab-toggle span{display:inline-block;line-height:1;font-size:15px;margin-left:3px}
+.lab-toggle:focus-visible{outline:2px solid var(--real);outline-offset:3px}
+.lab-nav .lab-home{gap:6px}
+#real details.more6>summary{color:#80dccc}
+#real .tbl td .dn{color:#86c2ff}
+#real .tbl td .up{color:#ffad70}
+#real .tbl{font-variant-numeric:tabular-nums;color:var(--ink)}
+#real .tbl td.num{font-size:14px}
+.imx.pin .imx-head{opacity:1;transform:none}
+.imx.pin .imx-card{clip-path:none;max-width:1320px;margin:auto;border-radius:var(--r6)}
+.imx.pin .ix-n:not(.on){opacity:.55}
+.imx.pin{height:245vh}
+.round.pin{height:305vh}
+#learn .learn-side>.learn-note{margin-top:.5em}
+#bodies .pick-grid{max-height:none;overflow:visible}
+#real .tbl table tr:last-child td{border-bottom:0}
+@media(max-width:734px){
+ :root[data-theme=light]:has(.lab-toggle:not([hidden])){--navh:60px}
+ .lab-nav .lab-bar:has(.lab-toggle:not([hidden])){display:flex;height:60px;gap:10px}
+ .lab-nav .lab-brand{margin-right:auto;gap:8px}
+ .lab-brand img:first-child{width:44px}
+ .lab-brand img:last-child{width:80px}
+ .lab-home .home-label span{display:none}
+ .lab-toggle:not([hidden]){display:block;order:3;min-height:40px}
+ .lab-nav .lab-toggle:not([hidden])+.nav-in{display:none}
+ .lab-nav .lab-toggle[aria-expanded=true]+.nav-in{display:grid;position:absolute;top:100%;left:0;right:0;grid-template-columns:1fr 1fr;gap:0 16px;height:auto;max-height:calc(100svh - 64px);background:white;padding:8px var(--gx) 16px;mask-image:none;border-bottom:1px solid var(--line);box-shadow:0 16px 20px -15px #0a283228}
+ .lab-nav .nav-in a[href],.lab-nav .nav-in a.lab-extra[href]{display:flex;align-items:center;min-height:44px;letter-spacing:0}
+ #dance-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}
+ #dance-chips .chip{padding:6px 4px;white-space:normal;font-size:clamp(11px,3.2vw,14px);min-height:40px;text-wrap:balance}
+ #bodies .pick-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+ #bodies .pick-grid button img{object-fit:contain}
+ #real .kicker{font-size:11px}
+ .hero6{padding-block:34px 50px}
+ #real .tbl table,#real .tbl tbody,#real .tbl tr,#real .tbl td{display:block;width:100%;box-sizing:border-box}
+ #real .tbl thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #real .tbl tr{border-bottom:1px solid var(--line);padding:12px}
+ #real .tbl tr:last-child{border:0}
+ #real .tbl td{border:0;padding:2px 0;white-space:normal;font-size:14px}
+ #real .tbl td:nth-child(1){font-weight:650}
+ #real .tbl td:nth-child(2){color:var(--real);margin-bottom:6px}
+ #real .tbl td.num{font-size:clamp(12px,3.3vw,14px)}
+ #real .tbl td.num:before{content:attr(data-label);float:left;font:500 clamp(11.5px,3.3vw,14px)/1.62 Inter,sans-serif;color:var(--muted)}
+ #engine-chart :is(.legend,#engsvg){display:none}
+ .engine-phone{display:table;margin-bottom:18px}
+ .engine-phone tbody tr:last-child th{border:0}
+ .engine-phone th,.engine-phone td{padding:10px 4px;white-space:normal;font:500 13px/1.5 Inter,sans-serif;text-transform:none;letter-spacing:0}
+ .engine-phone td,.engine-phone thead th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+ .engine-phone td:nth-child(2){color:#ae4b00}
+ .engine-phone td:nth-child(3){color:#125cb4}
+ .learn-side .learn-note{margin:0}
+ .imx .ix-n:not(.on){opacity:.6}
+}
+@media(max-width:365px){
+ .lab-nav .lab-bar:has(.lab-toggle:not([hidden])){gap:8px}
+ .lab-toggle{padding:9px 10px}
+ .lab-nav .lab-brand{gap:6px}
+ .lab-nav .lab-home{gap:3px}
+ .lab-brand img:last-child{width:66px}
+ .lab-brand img:first-child{width:39px}
+ #bodies .pick-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .engine-phone th,.engine-phone td{font-size:12px}
+}
+
+</style>
+</head>
+<body>
+<nav class="nav lab-nav" aria-label="Experiments and method">
+  <div class="lab-bar">
+    <a class="lab-brand" href="index.html" aria-label="URA by Galbot, project home">
+    <img src="assets/logos/ura.svg" alt="URA"><i></i><img src="assets/logos/01-galbot.png" alt="Galbot">
+  </a>
+    <button class="lab-toggle" aria-controls="lab-links" aria-expanded="false" type="button" hidden>Explore <span aria-hidden="true">⌄</span></button>
+    <div class="nav-in" id="lab-links">
+      <a href="#real">Real robots</a>
+      <a href="#how">Method</a>
+      <a class="lab-extra" href="#wav">WAV model</a>
+      <a href="#learn">Learning</a>
+      <a href="#bodies">60+ bodies</a>
+      <a class="lab-extra" href="#agile">Agile motions</a>
+      <a href="#unseen">New robots</a>
+      <a class="lab-extra" href="#puppet">Human motion</a>
+      <a href="#faq">FAQ</a>
+      <a href="#bibtex">BibTeX</a>
+    </div>
+    <a class="lab-home" href="index.html"><span aria-hidden="true">←</span> <span class="home-label"><span>Project </span>Home</span></a>
+  </div>
+</nav>
+<main>
+<header class="hero6" id="top">
+  <div class="wrap6 lab-intro">
+    <p class="lab-label">Universal Real-World Adaptation</p>
+    <h1>Experiments <span>&amp;</span> method</h1>
+    <p>Watch URA improve a real robot’s balance, then see what carries over to new moves and new robots.</p>
+  </div>
+<figure class="wrap6 h-media">
+    <div class="frame dark tile">
+      <video id="teaser" controls width="1280" height="666" data-src="assets/video/real_g1_dodge.mp4" poster="assets/poster/real_g1_dodge.jpg" muted loop playsinline preload="metadata" aria-label="Real Unitree G1 dodge step: reference, before adaptation (falls), after adaptation"></video>
+      <div class="trilab" aria-hidden="true"><span>Reference</span><span class="b">Before</span><span class="a">After</span></div></div>
+    <figcaption class="center"><span class="src real">Real robot</span> The G1 loses its balance on a quick sidestep. After URA, it stays upright.</figcaption>
+  </figure>
+  <div class="wrap6 stats6" role="list">
+    <div role="listitem"><b>5&ndash;10<small>min</small></b><span>of recorded motion per generalist setting</span></div>
+    <div role="listitem"><b>5&ndash;21<small>%</small></b><span>lower average global error across 12 real G1 settings</span></div>
+    <div role="listitem"><b>2</b><span>generalist controllers tested, GEAR&#8209;SONIC and ScaleBFM</span></div>
+    <div role="listitem"><b>61</b><span>humanoids in pretraining, ~8,000 robot-hours of motion</span></div>
+  </div>
+</header>
+
+<!-- ============================================================ REAL ROBOTS (black) -->
+<div class="dark6">
+<section class="sec6" id="real" aria-labelledby="h-real">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker real rv">Real hardware</p>
+    <h2 class="hx rv" id="h-real">What happens when <br>the robot changes?</h2>
+    <p class="lede6 rv">Compare the same skills before and after URA, including trials with slower leg response or a load on the G1’s head.</p>
+  </div>
+  <figure class="wrap6 rv">
+    <div class="frame dark tile">
+      <video data-src="assets/video/real_backflip_ba.mp4" poster="assets/poster/real_backflip_ba.jpg" muted loop playsinline preload="none" aria-label="Real Unitree G1 backflip before adaptation, landing on its back, and after adaptation, landing and standing up"></video>
+      <div class="pairlab"><span class="b">Before</span><span class="a">After URA</span></div></div>
+    <figcaption><span class="src real">Real robot · 1×</span> <b>Backflip.</b> The G1 lands on its back before adaptation and on its feet after. The two takes share the same reference timing. This example has no measured success rate.</figcaption>
+  </figure>
+  <figure class="wrap6 rv">
+    <div class="frame dark tile">
+      <video data-src="assets/video/real_weakened_legs.mp4" poster="assets/poster/real_weakened_legs.jpg" muted loop playsinline preload="none" aria-label="Physical G1 with weakened legs: reference, healthy robot, weakened robot before and after two adaptation rounds"></video></div>
+    <figcaption><span class="src real">Real robot · 1×</span> <b>Weaker legs.</b> We reduced the G1’s hip and knee response in software and kept it fixed for two rounds. Compare the bottom two trials.</figcaption>
+  </figure>
+  <div class="wrap6 grid2">
+    <figure class="rv">
+      <div class="frame dark tile">
+        <video data-src="assets/video/real_calibration_round.mp4" poster="assets/poster/real_calibration_round.jpg" muted loop playsinline preload="none" aria-label="One adaptation round on the weakened G1, with a real-time clock"></video></div>
+      <figcaption><span class="src real">Real robot · speed shown in clip</span> <b>One round.</b> The G1 pauses while a separate GPU updates its controller, then tries again.</figcaption>
+    </figure>
+    <figure class="rv">
+      <div class="frame dark tile">
+        <video data-src="assets/video/real_headload_walk.mp4" poster="assets/poster/real_headload_walk.jpg" muted loop playsinline preload="none" aria-label="G1 walking with an added head load, before and after URA adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After URA</span></div></div>
+      <figcaption><span class="src real">Real robot · 1×</span> <b>Walking with a head load.</b> Same weight in both trials, aligned at the first footfall.</figcaption>
+    </figure>
+  </div>
+  <figure class="wrap6 rv">
+    <div class="frame dark tile">
+      <video id="dance-vid" data-src="assets/video/dance_et1_large_ba.mp4" poster="assets/poster/dance_et1_large_ba.jpg" muted loop playsinline preload="none" aria-label="The same routine on a real robot before and after URA"></video>
+      <div class="balab" aria-hidden="true"><span class="b">Before</span><span class="a">After URA</span></div></div>
+    <div class="dancechips" id="dance-chips" role="tablist" aria-label="Dance and wushu routines"></div>
+    <figcaption><span class="src real">Real robots &middot; 1&times;</span> <b>Dance and wushu.</b> Each pair shows the same robot performing the same routine.</figcaption>
+  </figure>
+  <details class="wrap6 more6 rv">
+    <summary>Sidestep, frame by frame</summary>
+  <figure class="strips">
+    <div class="strips-row">
+      <div class="strip"><img src="assets/img/real_strip_dance.jpg" alt="A dodge step on a G1. The rows show the target, original ScaleBFM and adapted performance." loading="lazy" width="842" height="623"><div class="rowlab" aria-hidden="true"><span>Reference</span><span class="b">ScaleBFM</span><span class="a">After URA</span></div></div>
+    </div>
+    <figcaption>Each column shows the same instant in the target motion and two physical G1 recordings. The original ScaleBFM controller loses balance as the adapted G1 continues the dance.</figcaption>
+  </figure>
+  </details>
+  <div class="wrap6 copy6 center head6 sub6" id="generalists">
+    <p class="kicker real rv">Real G1 trials · Generalist controllers</p>
+    <h3 class="hl6 rv">Does a walk help with other moves?</h3>
+    <p class="lede6 rv">We adapted ScaleBFM and GEAR&#8209;SONIC with one walk each on two G1s, then tested ten other motions. The aged G1 had more joint friction, backlash and actuator lag.</p>
+  </div>
+  <div class="wrap6 transfer-stats stats6 rv">
+    <div><b>7<small>%</small></b><span>less global tracking error on the healthy G1 after the walk</span></div>
+    <div><b>21<small>%</small></b><span>less global tracking error on the aged G1 after the walk</span></div>
+  </div>
+  <p class="wrap6 copy6 center lab-context rv">Both controllers improved by these amounts on average. With LAFAN1 and HumanTracker added as separate tests, global error fell 5&ndash;21% across all 12 settings (2 robots &times; 2 controllers &times; 3 adaptation data sources).</p>
+  <details class="wrap6 more6 rv">
+    <summary>Compare all 12 generalist settings</summary>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Robot · adaptation data</th><th>Policy</th><th class="num">MPJPE (cm) ↓</th><th class="num">G-MPJPE (cm) ↓</th><th class="num">Joint MAE (rad) ↓</th></tr></thead>
+        <tbody id="realrows"></tbody>
+      </table>
+    </div>
+    <p class="tblnote">Each cell shows the mean before and after adaptation. G-MPJPE measures joint position error in the room using 300&nbsp;Hz motion capture. MPJPE measures local position error and MAE measures joint angle error. We tested both controllers on each G1 within the same power cycle for each before-and-after pair.</p>
+  </details>
+  <div class="wrap6 copy6 center head6 sub6" id="specialist">
+    <p class="kicker real rv">Real G1 trial · Specialist controller</p>
+    <h3 class="hl6 rv">69% less error on a single dance</h3>
+    <p class="lede6 rv">We used four minutes of the aged G1 dancing to adapt a controller trained in simulation for that routine. Mean global tracking error fell from 149 to 46.9&nbsp;cm.</p>
+  </div>
+  <details class="wrap6 more6 rv">
+    <summary>See the specialist results</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>Robot · adaptation data</th><th>Controller</th><th class="num">MPJPE (cm) ↓</th><th class="num">G-MPJPE (cm) ↓</th><th class="num">Joint MAE (rad) ↓</th></tr></thead>
+      <tbody id="specialistrows"></tbody>
+    </table></div>
+  </details>
+</section>
+</div>
+
+<!-- ============================================================ HOW IT WORKS -->
+<section class="sec6 tight" id="how" aria-labelledby="h-how">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">How it works</p>
+    <h2 class="hx rv" id="h-how">From one trial to the next</h2>
+    <p class="lede6 rv">URA learns how the robot responds to commands. An off-board GPU uses those predictions to update the controller without retuning the simulator.</p>
+  </div>
+  <div class="wrap6">
+  <!-- v4: one adaptation round, animated (scroll-driven on wide screens, auto-playing loop on phones; reduced motion shows the end state) -->
+  <div class="round" id="round">
+    <div class="round-stage">
+      <div class="round-card" id="round-card">
+        <div class="round-cap">
+          <p class="round-k"><span class="pill">One adaptation round</span><span class="muted">schematic</span></p>
+          <ol class="round-steps" id="round-steps">
+            <li data-p="0"><button type="button"><b>Try the motion on the robot</b><span>The robot logs its motor commands and sensor readings as it moves.</span><em>5&ndash;10 min of motion per generalist setting</em><i class="bar"><i></i></i></button></li>
+            <li data-p="1"><button type="button"><b>Refit the world model</b><span>The world model, pretrained on 61 humanoids, learns how this body really moves.</span><em>Compare predicted and recorded motion</em><i class="bar"><i></i></i></button></li>
+            <li data-p="2"><button type="button"><b>Update the controller</b><span>The controller tries new actions in the calibrated model.</span><em>2&ndash;13 min per full ScaleBFM update round on one RTX 5090</em><i class="bar"><i></i></i></button></li>
+            <li data-p="3"><button type="button"><b>Send the new weights back</b><span>Run the updated controller on the same robot and record the next trial.</span><em>3.2 ms per step on one CPU core</em><i class="bar"><i></i></i></button></li>
+          </ol>
+          <p class="round-now" id="round-now" aria-live="off"></p>
+        </div>
+        <svg class="round-svg" id="round-svg" viewBox="0 0 640 520" role="img" aria-label="One adaptation round: the real robot practises and its rollouts are recorded; the world model is refit and its prediction error drops; the policy rehearses 32 imagined steps and receives a gradient; the new weights go back to the robot, which now holds the motion.">
+          <defs>
+            <marker id="rah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="r-ahf"/></marker>
+            <marker id="rahb" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="r-ahb"/></marker>
+          </defs>
+          <!-- recorded rollouts -->
+          <g class="r-node" data-n="0" id="rg-buf">
+            <rect class="r-box" x="20" y="30" width="200" height="170" rx="16"/>
+            <text class="r-t" x="38" y="60">Recorded rollouts</text>
+            <text class="r-s" x="38" y="80">commands + measured states</text>
+            <g id="r-tiles"></g>
+          </g>
+          <!-- real robot -->
+          <g class="r-node r-real" data-n="0" id="rg-bot">
+            <rect class="r-box" x="20" y="250" width="200" height="250" rx="16"/>
+            <circle class="r-dot" cx="40" cy="276" r="5"/>
+            <text class="r-t" x="52" y="281">Real robot</text>
+            <g id="r-cams">
+              <path class="r-cam" d="M44 300h18l-9 10z"/><path class="r-cam" d="M111 300h18l-9 10z"/><path class="r-cam" d="M178 300h18l-9 10z"/>
+            </g>
+            <text class="r-s r-mocap" x="120" y="326" text-anchor="middle">motion capture · 300 Hz</text>
+            <line class="r-floor" x1="50" x2="190" y1="470" y2="470"/>
+            <g id="r-bot">
+              <circle class="r-limb-f" cx="120" cy="352" r="12"/>
+              <rect class="r-limb-f" x="104" y="368" width="32" height="50" rx="9"/>
+              <path class="r-limb" id="r-arm-l" d="M106 376 L88 404 L84 426"/>
+              <path class="r-limb" id="r-arm-r" d="M134 376 L152 404 L156 426"/>
+              <path class="r-limb" id="r-leg-l" d="M112 416 L106 444 L104 468"/>
+              <path class="r-limb" id="r-leg-r" d="M128 416 L134 444 L136 468"/>
+            </g>
+            <text class="r-badge" id="r-badge" x="120" y="492" text-anchor="middle">before</text>
+          </g>
+          <!-- world model -->
+          <g class="r-node r-wm" data-n="1" id="rg-wm">
+            <rect class="r-box" x="280" y="30" width="340" height="170" rx="16"/>
+            <text class="r-t" x="300" y="60">World model</text>
+            <text class="r-s" x="300" y="80">pretrained on 61 humanoids</text>
+            <text class="r-s" x="300" y="122">prediction error at step 32</text>
+            <rect class="r-track" x="300" y="134" width="300" height="12" rx="6"/>
+            <rect class="r-fill" id="r-err" x="300" y="134" width="300" height="12" rx="6"/>
+            <text class="r-num" id="r-errv" x="600" y="122" text-anchor="end">0.083 rad</text>
+            <text class="r-xs" x="300" y="176">leg joints · held-out real G1 walk</text>
+          </g>
+          <!-- imagination -->
+          <g class="r-node r-im" data-n="2" id="rg-im">
+            <rect class="r-box" x="280" y="240" width="340" height="104" rx="16"/>
+            <text class="r-t" x="300" y="270">Imagined rollout</text>
+            <text class="r-s" x="600" y="270" text-anchor="end" id="r-k">0 / 32</text>
+            <g id="r-cells"></g>
+          </g>
+          <!-- policy -->
+          <g class="r-node r-pol" data-n="2" id="rg-pol">
+            <rect class="r-box" x="280" y="390" width="340" height="110" rx="16"/>
+            <text class="r-t" x="300" y="420">Policy &pi;<tspan font-size="12" dy="4">&theta;</tspan></text>
+            <text class="r-s" x="300" y="440" dy="0">your tracker, off the shelf</text>
+            <g id="r-w"></g>
+          </g>
+          <!-- arrows, drawn by progress -->
+          <path class="r-ar" data-a="0" d="M120 246 V206" marker-end="url(#rah)"/>
+          <path class="r-ar" data-a="1" d="M224 115 H274" marker-end="url(#rah)"/>
+          <path class="r-ar" data-a="2" d="M450 204 V234" marker-end="url(#rah)"/>
+          <path class="r-ar r-grad" data-a="3" d="M606 336 C 636 352, 636 392, 624 410" marker-end="url(#rahb)"/>
+          <path class="r-ar r-back" data-a="4" d="M276 445 H226" marker-end="url(#rahb)"/>
+          <text class="r-gl" id="r-gl" x="628" y="372" text-anchor="end">&part;J/&part;&theta;</text>
+          <g id="r-pk"></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  </div>
+</section>
+
+<section class="sec6 tight" aria-labelledby="h-wmi">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Step 2 · Calibrate the world model</p>
+    <h2 class="hl6 rv" id="h-wmi">A closer match to the real walk</h2>
+    <p class="lede6 rv">All three start from the same pose and use the same commands. Watch how closely the blue prediction follows the gray recording.</p>
+  </div>
+  <div class="wrap6 rv">
+  <div class="imagwm-row">
+    <figure class="wm-vid">
+      <div class="frame dark tile" id="wmWalk">
+        <video data-walk="assets/video/wm_imagination_g1.mp4" poster="assets/poster/wm_imagination_g1.jpg" muted loop playsinline controls preload="none" aria-label="Real G1 walking (left), world-model prediction before calibration (orange, middle) and after calibration (blue, right)"></video></div>
+      <figcaption class="wm-key">
+        <span>Real G1 replay</span><span>Before calibration</span><span>After calibration</span>
+      </figcaption>
+      <div class="walk-controls">
+        <button id="walkToggle" type="button">Play walk</button>
+        <button id="walkFreeze" type="button" aria-pressed="false">Freeze at 0.64 s</button>
+      </div>
+      <p id="freezeNote" hidden>Look at the leading foot. The orange prediction reaches past the recorded foot. The blue prediction lands closer.</p>
+    </figure>
+    <div class="chart" id="wm-chart">
+      <svg viewBox="0 0 420 300" role="img" aria-label="Leg joint prediction error over 32 imagined steps: pretrained rises to 0.083 rad, calibrated to 0.022 rad"></svg>
+      <p class="muted small">At 0.64&nbsp;s, average leg joint angle prediction error fell from <b>0.083 to 0.022&nbsp;rad</b>. Lower is better.</p>
+    </div>
+  </div>
+  <p class="wm-cap"><span class="src real">Real G1 data · Rendered · 0.5×</span> The left panel reconstructs a real G1 walk from motion capture and joint sensors. The same walk appears in gray behind both predictions. Every 32 control steps (0.64&nbsp;s), the predictions restart from the measured state.</p>
+  <details class="wm-method">
+    <summary>How we measured prediction error</summary>
+    <p>We calibrated the model offline using about ten minutes of walking. We reserved 31 other segments from the same session for validation and checkpoint selection. The chart averages the root mean square error across 12 leg joints over 6,385 overlapping windows. It measures the model’s predictions with fixed commands. The real controller trials above measure tracking performance.</p>
+  </details>
+
+  </div>
+</section>
+
+<section class="sec6 tight" id="imagine" aria-labelledby="h-imagine">
+  <div class="imx" id="imx">
+    <div class="imx-stage">
+      <div class="imx-card" id="imx-card">
+        <div class="imx-head">
+          <p class="kicker">Step 3 · Update the controller</p>
+          <h2 class="hx" id="h-imagine">Try new commands <br>in the model</h2>
+          <p class="lede6">URA predicts and scores the next 32 steps, then updates the controller to follow the target more closely.</p>
+        </div>
+        <svg class="imx-svg h" viewBox="0 0 1000 330" aria-hidden="true">
+          <defs><marker id="ixa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ah"/></marker>
+            <marker id="ixb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ahb"/></marker></defs>
+          <g class="ix-n" data-n="0"><rect class="ix-box" x="10" y="70" width="160" height="120" rx="18"/><text class="ix-t" x="30" y="112">Now</text><text class="ix-s" x="30" y="138">a logged state</text><text class="ix-s" x="30" y="158">from the real robot</text></g>
+          <g class="ix-n ix-act" data-n="1"><rect class="ix-box" x="215" y="70" width="160" height="120" rx="18"/><text class="ix-t" x="235" y="112">Policy</text><text class="ix-s" x="235" y="138">picks an action</text><text class="ix-s" x="235" y="158">trainable</text></g>
+          <g class="ix-n ix-wm" data-n="2"><rect class="ix-box" x="420" y="70" width="170" height="120" rx="18"/><text class="ix-t" x="440" y="112">World model</text><text class="ix-s" x="440" y="138">predicts what happens</text><text class="ix-s" x="440" y="158">frozen, differentiable</text></g>
+          <g class="ix-n ix-im" data-n="3"><rect class="ix-box" x="635" y="70" width="355" height="120" rx="18"/><text class="ix-t" x="655" y="112">Imagined future</text><text class="ix-s ix-k" x="970" y="112" text-anchor="end">0 / 32</text><g class="ix-cells"></g></g>
+          <g class="ix-n ix-val" data-n="4"><text class="ix-s" x="655" y="226">Value</text><rect class="ix-track" x="705" y="216" width="285" height="12" rx="6"/><rect class="ix-fill" x="705" y="216" width="0" height="12" rx="6"/></g>
+          <path class="ix-ar" d="M174 130 H209" marker-end="url(#ixa)"/>
+          <path class="ix-ar" d="M379 130 H414" marker-end="url(#ixa)"/>
+          <path class="ix-ar" d="M594 130 H629" marker-end="url(#ixa)"/>
+          <path class="ix-bp" d="M975 236 V258 Q975 276 957 276 H313 Q295 276 295 258 V200" marker-end="url(#ixb)"/>
+          <text class="ix-bl" x="635" y="306" text-anchor="middle">Use the score to update the controller</text>
+        </svg>
+        <svg class="imx-svg v" viewBox="0 0 360 668" aria-hidden="true">
+          <defs><marker id="ixa2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ah"/></marker>
+            <marker id="ixb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ix-ahb"/></marker></defs>
+          <g class="ix-n" data-n="0"><rect class="ix-box" x="60" y="10" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="46">Now</text><text class="ix-s" x="80" y="72">a logged state from the real robot</text></g>
+          <g class="ix-n ix-act" data-n="1"><rect class="ix-box" x="60" y="132" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="168">Policy</text><text class="ix-s" x="80" y="194">picks an action · trainable</text></g>
+          <g class="ix-n ix-wm" data-n="2"><rect class="ix-box" x="60" y="254" width="290" height="86" rx="18"/><text class="ix-t" x="80" y="290">World model</text><text class="ix-s" x="80" y="316">predicts · frozen, differentiable</text></g>
+          <g class="ix-n ix-im" data-n="3"><rect class="ix-box" x="60" y="376" width="290" height="160" rx="18"/><text class="ix-t" x="80" y="412">Imagined future</text><text class="ix-s ix-k" x="330" y="412" text-anchor="end">0 / 32</text><g class="ix-cells"></g></g>
+          <g class="ix-n ix-val" data-n="4"><text class="ix-s" x="80" y="566">Value</text><rect class="ix-track" x="130" y="556" width="220" height="12" rx="6"/><rect class="ix-fill" x="130" y="556" width="0" height="12" rx="6"/></g>
+          <path class="ix-ar" d="M205 100 V126" marker-end="url(#ixa2)"/>
+          <path class="ix-ar" d="M205 222 V248" marker-end="url(#ixa2)"/>
+          <path class="ix-ar" d="M205 344 V370" marker-end="url(#ixa2)"/>
+          <path class="ix-bp" d="M74 562 H42 Q24 562 24 544 V193 Q24 175 42 175 H54" marker-end="url(#ixb2)"/>
+          <text class="ix-bl" x="205" y="616" text-anchor="middle">Use the score</text>
+          <text class="ix-bl" x="205" y="640" text-anchor="middle">to update the controller</text>
+        </svg>
+        <p class="imx-foot">The robot then runs the updated controller on its next real trial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec6 tight" aria-labelledby="h-eng">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Simulation · Controlled comparison</p>
+    <h2 class="hl6 rv" id="h-eng">What if we skip calibration?</h2>
+    <p class="lede6 rv">We tripled hip and knee damping on a simulated G1 to mimic wear. With calibration, ScaleBFM’s success rate rose from 70.7% to 83.6%. With the original world model, it fell to 65.4%. We evaluated on held-out HumanTracker clips.</p>
+  </div>
+  <div class="wrap6 eng6 rv">
+<div class="col chart" id="engine-chart">
+    <div class="legend"><span><i style="background: var(--before)"></i>Zero-shot with worn joints</span><span><i style="background: var(--after)"></i>After adaptation in URA's world model</span></div>
+    <svg id="engsvg" viewBox="0 0 640 250" role="img" aria-label="HumanTracker success with worn joints. GEAR-SONIC from 72.5% to 86.8%; ScaleBFM from 70.7% to 83.6%; URA actor from 58.8% to 82.1%; ScaleBFM with the world model frozen from 70.7% to 65.4%."></svg>
+    <p class="muted small">Success on held-out HumanTracker motions after 200 adaptation clips (about ten minutes of simulated motion). Only the final comparison skips world model calibration.</p>
+  </div>
+  </div>
+</section>
+
+<section class="sec6 tight" id="wav" aria-labelledby="h-wav">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">WAV · World, Action, Value</p>
+    <h2 class="hx rv" id="h-wav">One model for 60+ humanoids</h2>
+    <p class="lede6 rv">WAV predicts motion, selects actions and estimates future rewards. When URA adapts GEAR&#8209;SONIC or ScaleBFM, WAV predicts and scores the motion. The original controller chooses the actions.</p>
+  </div>
+  <div class="wrap6 rv">
+<div class="wavctl" role="group" aria-label="Build the model and select a role">
+    <button type="button" class="chip" id="wav-build">Build step by step</button>
+    <span class="muted small">or select an output:</span>
+    <button type="button" class="chip ctx" id="sel-value" data-sel="V" aria-pressed="false">Value V</button>
+    <button type="button" class="chip act" id="sel-action" data-sel="Qa" aria-pressed="true">Action a<sub>t</sub></button>
+    <button type="button" class="chip wm" id="sel-state" data-sel="Qs" aria-pressed="false">Next state ŝ<sub>t+1</sub></button>
+  </div>
+  <div class="wavwrap">
+    <div class="diagram">
+      <svg id="wavsvg" viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="WAV: one transformer with context, world-model and action role lanes; input tokens morphology M, older history, recent history, base state S, reference R, action query and state query; outputs value, action and next state."></svg>
+    </div>
+    <div class="maskbox">
+      <div class="diagram" style="padding: 0.8rem">
+        <svg id="masksvg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attention mask: which token groups each token group attends to"></svg>
+        <p class="small muted" style="text-align: center; margin-top: 0.4rem">Attention mask. Row = token, filled = attends to. Select a row.</p>
+      </div>
+      <p class="note" id="wavnote" aria-live="polite"></p>
+    </div>
+  </div>
+  </div>
+  <div class="wrap6 stats6 rv">
+    <div><b>&minus;38<small>%</small></b><span>lower 32-step prediction error before calibration on a simulated G1 with worn joints. Normalized squared error fell from 0.941 to 0.584 with 61 training bodies versus G1 alone.</span></div>
+    <div><b>31 <small>vs</small> 19</b><span>ScaleBFM backflips landed out of 33 in simulation with high state-estimation noise. Pretraining used 61 robots versus G1 alone. At low noise, the scores were 30 vs 28.</span></div>
+    <div><b>3.2<small>ms</small></b><span>per control step for the deployed policy on one CPU core</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ WATCH IT LEARN -->
+<section class="sec6 band6" id="learn" aria-labelledby="h-learn">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Simulation · Adaptation over time</p>
+    <h2 class="hx rv" id="h-learn">How quickly can a robot learn?</h2>
+    <p class="lede6 rv">Choose a robot and a point in its practice to replay the motion.</p>
+  </div>
+  <div class="wrap6 learn rv">
+    <div class="tabs center" role="tablist" aria-label="Robot">
+      <button type="button" class="chip" role="tab" data-run="g1" aria-selected="true">Unitree G1 · backflip</button>
+      <button type="button" class="chip" role="tab" data-run="n1" aria-selected="false">Fourier N1 · dance <span class="soft">(new robot)</span></button>
+    </div>
+    <div class="learn-body">
+      <div class="frame learn-frame tile"><span class="tag">Simulation</span><span class="lab" id="learn-lab"></span>
+        <video id="learn-vid" muted loop playsinline preload="metadata" aria-label="Policy after the selected amount of practice"></video></div>
+      <div class="learn-side">
+        <div class="stages" id="learn-stages" role="radiogroup" aria-label="Amount of practice"></div>
+        <p class="learn-note" id="learn-note" aria-live="polite"></p>
+        <p class="muted small">In simulation. Practice time counts the motion the robot actually performed; learning happens between attempts.</p>
+      </div>
+    </div>
+  </div>
+  <div class="wrap6 copy6 center head6 sub6">
+    <h3 class="hl6 rv">Why pretraining and calibration matter</h3>
+    <p class="lede6 small6 rv">The lines average three runs per simulated task. The shaded band shows URA’s range.</p>
+  </div>
+  <div class="wrap6 grid2 curves rv">
+    <div class="chart" id="curve-g1"><svg viewBox="0 0 520 260" role="img" aria-label="G1 backflip success over practice minutes"></svg></div>
+    <div class="chart" id="curve-n1"><svg viewBox="0 0 520 260" role="img" aria-label="N1 jog success over practice minutes"></svg></div>
+  </div>
+  <div class="wrap6 legend center" id="curve-legend"></div>
+  <div class="wrap6 grid3 rv">
+    <figure>
+      <div class="frame tile"><span class="tag">Simulation</span>
+        <video data-src="assets/video/flip_h1_back.mp4" poster="assets/poster/flip_h1_back.jpg" muted loop playsinline preload="none" aria-label="Unitree H1 backflip before and after adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
+      <figcaption class="center"><b>Unitree H1 · backflip</b></figcaption>
+    </figure>
+    <figure>
+      <div class="frame tile"><span class="tag">Simulation</span>
+        <video data-src="assets/video/flip_pm01_back.mp4" poster="assets/poster/flip_pm01_back.jpg" muted loop playsinline preload="none" aria-label="EngineAI PM01 backflip before and after adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
+      <figcaption class="center"><b>EngineAI PM01 · backflip</b></figcaption>
+    </figure>
+    <figure>
+      <div class="ba">
+        <div class="frame tile"><span class="lab b">Before</span>
+          <video data-src="assets/video/g1_360flip_before.mp4" poster="assets/poster/g1_360flip_before.jpg" muted loop playsinline preload="none" aria-label="Unitree G1 360 degree flip before adaptation: the robot falls"></video></div>
+        <div class="frame tile"><span class="lab a">After</span>
+          <video data-src="assets/video/g1_360flip_after.mp4" poster="assets/poster/g1_360flip_after.jpg" muted loop playsinline preload="none" aria-label="Unitree G1 360 degree flip after adaptation: the robot lands"></video></div>
+      </div>
+      <figcaption class="center"><b>Unitree G1 · 360° flip</b></figcaption>
+    </figure>
+  </div>
+  <p class="wrap6 copy6 center muted small rv">In simulation, all seven flip and robot combinations failed before adaptation. After 50 trials, each reached 22&ndash;30 successes in the last ten attempts across three runs (30 attempts per combination).</p>
+</section>
+
+<!-- ============================================================ 61 HUMANOIDS -->
+<section class="sec6" id="bodies" aria-labelledby="h-bodies">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Simulation · Pretrained controller</p>
+    <h2 class="hx rv" id="h-bodies">One dance. <br>60+ humanoids.</h2>
+    <p class="lede6 rv">One pretrained controller drives all 61 robots without further tuning. They weigh 3.2&ndash;85&nbsp;kg and have 18&ndash;31 joints.</p>
+  </div>
+  <figure class="wide6 rv">
+    <div class="frame tile">
+      <video data-src="assets/video/lineup61.mp4" poster="assets/poster/lineup61.jpg" muted loop playsinline preload="none" aria-label="61 humanoids at true scale tracking the same dance with one set of weights"></video></div>
+    <figcaption class="center"><span class="src">Simulation · zero-shot</span> All 61 at true scale, one dance.</figcaption>
+  </figure>
+  <div class="wrap6 copy6 center head6 sub6">
+    <h3 class="hl6 rv">Choose a robot</h3>
+    <p class="lede6 small6 rv">See the same dance up close.</p>
+  </div>
+  <div class="wrap6 picker rv">
+    <div class="frame pick-frame tile"><span class="tag">Simulation · zero-shot</span>
+      <video id="pick-vid" muted loop playsinline preload="metadata" aria-label="Selected humanoid dancing with the shared weights"></video>
+      <div class="pick-cap" id="pick-cap" aria-live="polite"></div></div>
+    <div class="pick-grid" id="pick-grid" role="listbox" aria-label="Choose a humanoid"></div>
+  </div>
+  <div class="wrap6 stats6 rv">
+    <div><b>99.1<small>%</small></b><span>zero-shot success on In-House motions across the 61 robots</span></div>
+    <div><b>96.8&ndash;98.0<small>%</small></b><span>on AMASS and 100STYLE</span></div>
+    <div><b>56 <small>of</small> 61</b><span>robots do better than with separate world, value and action networks (LAFAN1)</span></div>
+  </div>
+</section>
+
+<section class="sec6 band6" id="agile" aria-labelledby="h-agile">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Zero-shot</p>
+    <h2 class="hx rv" id="h-agile">A single controller in motion</h2>
+    <p class="lede6 rv">From cartwheels to high kicks, every robot uses the same weights without extra training.</p>
+  </div>
+  <div class="wrap6 dgrid rv" id="dgrid"></div>
+  <p class="wrap6 center muted small">Each clip shows the mean tracking error for that motion.</p>
+  <figure class="wrap6" id="agile-motion" aria-label="Three zero-shot skills performed by one policy">
+    <div class="agile-bar"><span>Simulation · Zero-shot</span>
+      <div><button type="button" aria-label="Play agile motions">Play</button><button type="button" aria-label="Replay agile motions">Replay</button></div>
+    </div>
+    <div class="frame tile agile-screen">
+      <video src="assets/video/agile_v10.mp4" poster="assets/poster/agile_v10.jpg" width="1500" height="500" muted loop playsinline preload="none" aria-label="PM01 cartwheel, ET1 full turn and G1 high kick"></video>
+      <img hidden data-animated="assets/video/agile_v10.webp" alt="PM01 cartwheel, ET1 full turn and G1 high kick">
+    </div>
+    <figcaption>
+      <div><b>EngineAI PM01</b><span>Cartwheel</span><span>7.8 cm</span></div>
+      <div><b>Galbot ET1</b><span>Full turn</span><span>11.2 cm</span></div>
+      <div><b>Unitree G1</b><span>High kick</span><span>7.9 cm</span></div>
+      <p>One policy, three robots. Each error is the mean over the full trial. The clips show excerpts at normal speed.</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ============================================================ UNSEEN -->
+<section class="sec6" id="unseen" aria-labelledby="h-unseen">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Simulation · New bodies</p>
+    <h2 class="hx rv" id="h-unseen">Can URA adapt to a new robot?</h2>
+    <p class="lede6 rv">None of these robots appeared in its model’s pretraining. N1 uses the original URA. The other three use URA-HO, trained separately with 37 commercial designs held out.</p>
+  </div>
+  <div class="wrap6 grid2">
+    <figure class="rv">
+      <div class="ba">
+        <div class="frame tile"><span class="lab b">Before</span>
+          <video data-src="assets/video/unseen_fouriern1_dance_before.mp4" poster="assets/poster/unseen_fouriern1_dance_before.jpg" muted loop playsinline preload="none" aria-label="Fourier N1 dance before adaptation: falls"></video></div>
+        <div class="frame tile"><span class="lab a">After</span>
+          <video data-src="assets/video/unseen_fouriern1_dance_after.mp4" poster="assets/poster/unseen_fouriern1_dance_after.jpg" muted loop playsinline preload="none" aria-label="Fourier N1 dance after adaptation"></video></div>
+      </div>
+      <figcaption><span class="src">Simulation</span> <b>Fourier N1 · dance.</b> Not among the 61 pretraining robots.</figcaption>
+    </figure>
+    <figure class="rv">
+      <div class="ba">
+        <div class="frame tile"><span class="lab b">Before</span>
+          <video data-src="assets/video/unseen_noetixbumi_walk_before.mp4" poster="assets/poster/unseen_noetixbumi_walk_before.jpg" muted loop playsinline preload="none" aria-label="Noetix Bumi walk before adaptation: falls"></video></div>
+        <div class="frame tile"><span class="lab a">After</span>
+          <video data-src="assets/video/unseen_noetixbumi_walk_after.mp4" poster="assets/poster/unseen_noetixbumi_walk_after.jpg" muted loop playsinline preload="none" aria-label="Noetix Bumi walk after adaptation"></video></div>
+      </div>
+      <figcaption><span class="src">Simulation</span> <b>Noetix Bumi · walk.</b> URA-HO.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap6 grid2">
+    <figure class="rv">
+      <div class="frame tile">
+        <video data-src="assets/video/unseen_n2.mp4" poster="assets/poster/unseen_n2.jpg" muted loop playsinline preload="none" aria-label="Noetix N2 before and after adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
+      <figcaption><span class="src">Simulation</span> <b>Noetix N2.</b> URA-HO.</figcaption>
+    </figure>
+    <figure class="rv">
+      <div class="frame tile">
+        <video data-src="assets/video/unseen_elf2.mp4" poster="assets/poster/unseen_elf2.jpg" muted loop playsinline preload="none" aria-label="BXI Elf2 before and after adaptation"></video>
+        <div class="pairlab"><span class="b">Before</span><span class="a">After</span></div></div>
+      <figcaption><span class="src">Simulation</span> <b>BXI Elf2.</b> URA-HO.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap6 stats6 rv">
+    <div><b>0 &rarr; 87<small>%</small></b><span>Fourier N1 jogging success after 30 trials, from 0/15 to 26/30</span></div>
+    <div><b>24&ndash;30 <small>/ 30</small></b><span>on held-out commercial designs, e.g. Fourier GR2, BXI Elf2, RobotEra Star1</span></div>
+    <div><b>64&ndash;84<small>%</small></b><span>of motions tracked zero-shot on 60 generated bodies it never saw</span></div>
+  </div>
+</section>
+
+<!-- ============================================================ LIMITS & FAQ -->
+<!-- ============================================================ PUPPET (compact preview, after New bodies) -->
+<section class="sec6 tight peek6" id="puppet" aria-labelledby="h-puppet">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Looking ahead</p>
+    <h2 class="hx rv" id="h-puppet">Follow a person directly.</h2>
+    <p class="lede6 rv">An experimental controller follows human motion directly, without converting it for each robot. In simulation across 61 designs, robots stayed upright on 90&ndash;93% of unfamiliar motions.</p>
+  </div>
+  <figure class="wide6 rv">
+    <div class="frame dark tile puppet-w">
+      <video data-src="assets/video/puppet_mdr111.mp4" poster="assets/poster/puppet_mdr111.jpg" muted loop playsinline preload="none" aria-label="A human dancer above six different humanoid robots, joined by strings at the head and wrists; every robot follows the same dance"></video></div>
+    <div class="frame dark tile puppet-s">
+      <video data-src="assets/video/puppet_mdr111_sq.mp4" poster="assets/poster/puppet_mdr111_sq.jpg" muted loop playsinline preload="none" aria-label="A human dancer above six different humanoid robots, joined by strings; every robot follows the same dance"></video></div>
+    <figcaption class="wrap6 center"><span class="src">Simulation · 1×</span> <b>One dancer, six robots.</b> Lines connect the dancer’s head and hands to each robot. All six stay upright. Robots are spaced apart and the dancer enlarged for clarity. Human avatar by Microsoft Rocketbox (MIT).</figcaption>
+  </figure>
+</section>
+
+<section class="sec6 band6" id="faq" aria-labelledby="h-faq">
+  <div class="wrap6 copy6 center head6">
+    <p class="kicker rv">Limits &amp; FAQ</p>
+    <h2 class="hx rv" id="h-faq">What are the limits?</h2>
+  </div>
+  <div class="wrap6 copy6 lim6 rv">
+    <div><b>Learning runs off-board, between rounds.</b><span>A ScaleBFM update round takes 2&ndash;13&nbsp;min on one RTX 5090 while the robot waits. This time is separate from the duration of the recordings.</span></div>
+    <div><b>The biggest gains are in global tracking.</b><span>Average position error in the room fell by 5&ndash;21% for the generalist controllers. Local and joint-angle errors changed by a few percent and rose in a few settings, by up to 8%.</span></div>
+    <div><b>Our real evaluation uses motion capture.</b><span>Without global localisation, URA can re-anchor the reference to the robot's own root and calibrate from onboard sensing only.</span></div>
+    <div><b>Heavy unseen bodies are still hard.</b><span>In simulation, TALOS and Atlas reached only 3&ndash;8 successful jogs out of 30 attempts.</span></div>
+  </div>
+  <div class="wrap6 copy6 faq rv">
+    <details><summary>How is this different from going back to simulation, as in ASAP?</summary>
+      <p>Methods such as ASAP use real data to correct the simulator and then train in simulation again. URA calibrates its pretrained world model on the recordings and updates the controller through that model.</p></details>
+    <details><summary>Isn't this just online system identification, as in RMA?</summary>
+      <p>RMA-style adaptation estimates the dynamics from recent history while the policy's weights stay fixed. WAV does that too, but URA also updates the policy's weights from the new data. This lets the robot use what it learned in the next trial.</p></details>
+    <details><summary>Do I need to replace my controller?</summary>
+      <p>URA keeps the architecture and updates the weights. The controller must output joint position targets through a differentiable policy. We tested GEAR-SONIC and ScaleBFM.</p></details>
+    <details><summary>Does practising one motion make the others worse?</summary>
+      <p>URA encourages the updated controller to stay close to the original on other motions. This helps preserve its skills, but individual results can vary. On the aged G1, adapting on one continuous walk lowered global error on 10 other, held-out motions by 21% for both trackers (7% on the healthy G1).</p></details>
+    <details><summary>What runs on the robot?</summary>
+      <p>Only the controller runs on the robot. The URA policy takes 3.2&nbsp;ms per control step on one CPU core. Learning uses the world model and value function off-board.</p></details>
+  </div>
+</section>
+
+<!-- ============================================================ ABSTRACT + BIBTEX -->
+<section class="sec6 tight" id="bibtex" aria-labelledby="h-bib">
+  <div class="wrap6 copy6">
+    <details class="more6 abs">
+      <summary>Abstract</summary>
+      <div class="abs-in">
+<p>Humanoid motion trackers trained in simulation can lose accuracy on real hardware due to dynamics mismatches. We present <b>URA</b> (Universal Real-World Adaptation), which improves existing trackers from minutes of real experience without repeated simulator tuning. Our key idea is to retain dynamics knowledge acquired across humanoid embodiments as a reusable adaptation prior. URA builds on a privilege-free <b>World&ndash;Action&ndash;Value (WAV)</b> transformer pretrained across 61 humanoids to infer dynamics from proprioceptive history and robot physical descriptors. Limited real rollouts calibrate its world model, and differentiable imagined rollouts improve both its own actor and independently trained trackers, including GEAR-SONIC and ScaleBFM. On a healthy and an aged Unitree&nbsp;G1, 5&ndash;10 minutes of rollouts reduce global tracking error on held-out motions by 5&ndash;21% across all 12 settings. Even calibration on a single walk improves other motions, demonstrating that physical experience can benefit a broader motion repertoire. A challenging dance specialist also benefits: four minutes of rollouts reduce global tracking error by 69%, addressing a remaining deployment gap without returning to a physics simulator. In simulation, URA recovers failing aerial skills, adapts to unseen humanoids, and outperforms a single-robot world model. Together, these results demonstrate data-efficient real-world improvement of both generalist and specialist humanoid trackers.</p>
+      </div>
+    </details>
+    <h2 class="hl6" id="h-bib">BibTeX</h2>
+    <pre class="bib" id="bib">@misc{ura2026,
+  title     = {URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes},
+  author    = {Haozhe Jia and Yufan Zhou and Chunlin Peng and Youcheng Fan and Yuan Zhang and Boyu Yue and Haofei Lu and Chenghuai Lin and Yuxuan Ma and Xudong Xu and Jilong Wang and Li Yi and He Wang},
+  year      = {2026}
+}</pre>
+    <button type="button" class="copy" id="copybib">Copy BibTeX</button>
+  </div>
+</section>
+
+</main>
+<footer class="lab-foot">
+  <div class="wrap6">
+    <a class="lab-brand" href="index.html" aria-label="URA by Galbot, project home">
+    <img src="assets/logos/ura-light.svg" alt="URA"><i></i><img src="assets/logos/galbot-light.png" alt="Galbot">
+  </a>
+    <a href="index.html#recordings">Video gallery ↗</a><a href="index.html#film">Watch the film <span aria-hidden="true">↗</span></a>
+    <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+  <p class="wrap6">Simulations use MuJoCo or Isaac. Playback speed is marked where known.</p>
+</footer>
+
+<script>
+(() => {
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (tag, attrs = {}, parent, text) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  // ---------------------------------------------------------------- agile grid (zero-shot clips, mean error from the material index)
+  const GRID = [
+    ["engineai-pm01_cartwheel", "EngineAI PM01", "cartwheel", 7.8], ["unitree-g1_griddy-dance", "Unitree G1", "griddy", 5.0],
+    ["booster-t1_fancy-spin-b", "Booster T1", "fancy spin", 5.7], ["unitree-h1_james-brown-dance", "Unitree H1", "James Brown", 5.5],
+    ["galbot-et1_air-kick", "Galbot ET1", "air kick", 5.5], ["fourier-gr-3_stanky-leg-dance", "Fourier GR-3", "stanky leg", 6.9],
+    ["stanford-toddy_mambo-kicks", "Stanford Toddy", "mambo kicks", 3.0], ["unitree-h2_bounding-jumps", "Unitree H2", "bounding jumps", 11.3],
+    ["leju-kuavo-s45_high-kick", "Leju Kuavo S45", "high kick", 9.2], ["agibot-a3_vogue-chest-drop", "AgiBot A3", "vogue chest drop", 6.0],
+  ];
+  const dg = document.getElementById("dgrid");
+  for (const [f, name, mot, err] of GRID) {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<div class="frame"><video data-src="assets/video/grid_${f}.mp4" poster="assets/poster/grid_${f}.jpg" muted loop playsinline preload="none" aria-label="${name} ${mot}, zero-shot"></video></div>` +
+      `<figcaption><b>${name}</b><br>${mot} · <span class="err">${err.toFixed(1)} cm</span></figcaption>`;
+    dg.appendChild(fig);
+  }
+
+  // ---------------------------------------------------------------- lazy video: load and play on screen, pause off screen
+  const vids = [...document.querySelectorAll("video[data-src]")];
+  const load = v => { if (!v.getAttribute("src")) v.src = v.dataset.src; };
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) { load(v); if (!reduce) v.play().catch(() => {}); }
+        else if (!v.paused) v.pause();
+      }
+    }, { rootMargin: "200px 0px" });
+    vids.forEach(v => io.observe(v));
+  } else vids.forEach(v => { load(v); v.autoplay = !reduce; });
+  if (reduce) vids.forEach(v => { v.controls = true; });
+
+  // ---------------------------------------------------------------- engine chart (HumanTracker success, worn joints)
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true;
+  const chart = document.getElementById("engine-chart"); chart.appendChild(tip);
+  const ENG = [
+    ["GEAR-SONIC", 72.5, 86.8, "200 clips (~10 min); +14.3 points"],
+    ["ScaleBFM", 70.7, 83.6, "200 clips (~10 min)"],
+    ["URA actor", 58.8, 82.1, "200 clips; 79.9% after a single clip"],
+    ["ScaleBFM, world model frozen", 70.7, 65.4, "world model frozen; success falls"],
+  ];
+  const svg = document.getElementById("engsvg");
+  const x0 = 200, x1 = 610, lo = 50, hi = 100, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+  for (let v = 50; v <= 100; v += 10) {
+    el("line", { class: "grid", x1: X(v), x2: X(v), y1: 14, y2: 214 }, svg);
+    el("text", { class: "tick", x: X(v), y: 234, "text-anchor": "middle" }, svg, v + "%");
+  }
+  ENG.forEach(([n, b, a, note], i) => {
+    const y = 40 + i * 50;
+    el("text", { x: 0, y: y + 4, "font-size": 13, "font-weight": i === 3 ? 400 : 600 }, svg, n);
+    el("line", { class: "link", x1: X(b), x2: X(a), y1: y, y2: y }, svg);
+    el("circle", { class: "m-b", cx: X(b), cy: y, r: 6.5 }, svg);
+    el("circle", { class: "m-a", cx: X(a), cy: y, r: 6.5 }, svg);
+    const left = Math.min(a, b), right = Math.max(a, b);
+    el("text", { class: "val", x: X(left) - 12, y: y + 4, "text-anchor": "end" }, svg, left.toFixed(1));
+    el("text", { class: "val", x: X(right) + 12, y: y + 4, "font-weight": 600 }, svg, right.toFixed(1));
+    const hit = el("rect", { class: "hit", x: 0, y: y - 22, width: 640, height: 44 }, svg);
+    const show = ev => {
+      tip.innerHTML = `<b>${n}</b><br>zero-shot ${b.toFixed(1)}% → after ${a.toFixed(1)}%<br>${note}`;
+      tip.hidden = false;
+      const r = chart.getBoundingClientRect();
+      const px = (ev.clientX ?? r.left + r.width / 2) - r.left, py = (ev.clientY ?? r.top) - r.top;
+      tip.style.left = Math.min(px + 12, r.width - 200) + "px"; tip.style.top = (py + 14) + "px";
+    };
+    hit.addEventListener("mousemove", show); hit.addEventListener("mouseleave", () => { tip.hidden = true; });
+  });
+
+  // ---------------------------------------------------------------- real-robot table (URA PPT, backup slide B1)
+  const real = [
+    ["Healthy G1 · single walk", "ScaleBFM", [3.70, 3.60], [51.5, 47.9], [0.098, 0.096]],
+    ["Healthy G1 · single walk", "GEAR-SONIC", [3.36, 3.28], [64.6, 59.8], [0.113, 0.111]],
+    ["Healthy G1 · LAFAN1", "ScaleBFM", [3.74, 3.75], [50.8, 41.4], [0.098, 0.098]],
+    ["Healthy G1 · LAFAN1", "GEAR-SONIC", [3.53, 3.37], [61.6, 58.3], [0.116, 0.110]],
+    ["Healthy G1 · HumanTracker", "ScaleBFM", [3.73, 3.58], [49.0, 43.9], [0.098, 0.096]],
+    ["Healthy G1 · HumanTracker", "GEAR-SONIC", [3.35, 3.35], [69.4, 58.2], [0.113, 0.108]],
+    ["Aged G1 · single walk", "ScaleBFM", [3.82, 4.14], [56.6, 44.5], [0.105, 0.107]],
+    ["Aged G1 · single walk", "GEAR-SONIC", [4.11, 4.00], [94.8, 74.8], [0.134, 0.133]],
+    ["Aged G1 · LAFAN1", "ScaleBFM", [3.78, 3.60], [51.1, 44.8], [0.100, 0.096]],
+    ["Aged G1 · LAFAN1", "GEAR-SONIC", [4.21, 3.96], [90.9, 81.9], [0.137, 0.135]],
+    ["Aged G1 · HumanTracker", "ScaleBFM", [3.96, 3.56], [56.9, 48.6], [0.111, 0.100]],
+    ["Aged G1 · HumanTracker", "GEAR-SONIC", [4.23, 4.14], [81.0, 74.7], [0.138, 0.145]],
+    ["Aged G1 · hard dance (4 min)", "Specialist", [4.87, 4.62], [149, 46.9], [0.127, 0.121]],
+  ];
+  // percentage changes exactly as printed on the slide
+  const pct = [["−3%", "−7%", "−1%"], ["−3%", "−7%", "−2%"], ["±0%", "−19%", "−1%"], ["−5%", "−5%", "−6%"], ["−4%", "−10%", "−2%"],
+    ["±0%", "−16%", "−5%"], ["+8%", "−21%", "+1%"], ["−3%", "−21%", "±0%"], ["−5%", "−12%", "−3%"], ["−6%", "−10%", "−2%"],
+    ["−10%", "−15%", "−10%"], ["−2%", "−8%", "+5%"], ["−5%", "−69%", "−5%"]];
+  const cell = ([b, a], d, p) => {
+    const cls = p.startsWith("−") ? "dn" : p.startsWith("+") ? "up" : "z";
+    return `<td class="num">${b.toFixed(d)} → ${a.toFixed(d)} <span class="${cls}">(${p})</span></td>`;
+  };
+  const rows = document.getElementById("realrows");
+  real.forEach(([r, t, m, g, j], i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${r}</td><td>${t}</td>` + cell(m, 2, pct[i][0]) + cell(g, 1, pct[i][1]) + cell(j, 3, pct[i][2]);
+    (t === "Specialist" ? document.getElementById("specialistrows") : rows).appendChild(tr);
+  });
+
+  // ---------------------------------------------------------------- WAV architecture (paper Fig. overview a) + attention mask
+  const W = document.getElementById("wavsvg");
+  const PX = x => 40 + (x + 0.15) * 90, PY = y => 430 - y * 100;
+  const C = { ctx: "var(--ctx)", wm: "var(--wm)", act: "var(--after)" };
+  const F = { ctx: "var(--ctx-fill)", wm: "var(--wm-fill)", act: "var(--after-soft)" };
+  // transformer block and lanes (build stage 0)
+  el("rect", { x: PX(-0.15), y: PY(3.02), width: PX(9.05) - PX(-0.15), height: PY(1.40) - PY(3.02), rx: 8, fill: "var(--surface)", stroke: "var(--line)", "stroke-width": 1.5 }, W);
+  el("text", { x: PX(4.45), y: PY(2.79) + 5, "text-anchor": "middle", "font-size": 15, "font-weight": 700 }, W, "One transformer");
+  const lanes = el("g", { class: "b1" }, W);
+  [[2.42, "ctx", "context role"], [2.02, "wm", "world-model role"], [1.62, "act", "action role"]].forEach(([y, r, t]) => {
+    el("rect", { class: "lane", "data-role": r, x: PX(0), y: PY(y + 0.15), width: PX(8.9) - PX(0), height: 30, rx: 5, fill: F[r] }, lanes);
+    el("text", { x: PX(4.45), y: PY(y) + 5, "text-anchor": "middle", "font-size": 13.5, "font-style": "italic", fill: C[r] }, lanes, t);
+  });
+  // token groups (build stage 1)
+  const G = [
+    { id: "M", role: "ctx", xs: [0.20, 0.62], lx: 0.41, lab: "M", words: ["morphology"] },
+    { id: "Hold", role: "ctx", xs: [1.30, 1.72, 2.14], lx: 1.72, lab: "H_old", words: ["older", "history"] },
+    { id: "Hrec", role: "ctx", xs: [2.80, 3.22, 3.64], lx: 3.22, lab: "H_recent", words: ["recent", "history"] },
+    { id: "S", role: "wm", xs: [4.35], lx: 4.35, lab: "S", words: ["base state", "(est.)"] },
+    { id: "R", role: "act", xs: [5.05, 5.47], lx: 5.26, lab: "R", words: ["reference"] },
+    { id: "Qa", role: "act", xs: [6.45], lx: 6.45, lab: "Q_a", words: ["action", "query"], q: true },
+    { id: "Qs", role: "wm", xs: [8.15], lx: 8.15, lab: "Q_s", words: ["state", "query"], q: true },
+  ];
+  const tokens = el("g", { class: "b2" }, W);
+  const gEl = {};
+  G.forEach(g => {
+    const grp = el("g", { class: "tg", "data-g": g.id, tabindex: 0, role: "button", "aria-label": "Token group " + g.lab.replace("_", " ") }, tokens);
+    g.xs.forEach(x => {
+      el("line", { x1: PX(x), x2: PX(x), y1: PY(0.72) - 18, y2: PY(1.40) + 2, stroke: "var(--line)", "stroke-width": 1.6 }, grp);
+      el("rect", { class: "t", x: PX(x) - 16, y: PY(0.72) - 16, width: 32, height: 32, rx: 4, fill: F[g.role], stroke: C[g.role], "stroke-width": g.q ? 2.6 : 1.4 }, grp);
+    });
+    const [main, sub] = g.lab.split("_");
+    const t = el("text", { x: PX(g.lx), y: PY(0.30) + 4, "text-anchor": "middle", "font-size": 17, "font-style": "italic", "font-family": "Georgia, 'Times New Roman', serif" }, grp, main);
+    if (sub) el("tspan", { "font-size": 11, dy: 4 }, t, sub);
+    g.words.forEach((w, k) => el("text", { x: PX(g.lx), y: PY(0.06) + 20 + k * 16, "text-anchor": "middle", "font-size": 12.5, "font-style": "italic", class: "mut" }, grp, w));
+    gEl[g.id] = grp;
+  });
+  // outputs (build stage 2)
+  const outs = el("g", { class: "b3" }, W);
+  const oEl = {};
+  [["V", 1.07, "ctx", "value V"], ["Qa", 6.45, "act", "action aₜ"], ["Qs", 8.15, "wm", "next state ŝₜ₊₁"]].forEach(([k, x, r, t]) => {
+    const g = el("g", {}, outs);
+    el("line", { x1: PX(x), x2: PX(x), y1: PY(3.02), y2: PY(3.66) + 20, stroke: C[r], "stroke-width": 1.8 }, g);
+    el("path", { d: `M${PX(x) - 5},${PY(3.66) + 26} L${PX(x)},${PY(3.66) + 19} L${PX(x) + 5},${PY(3.66) + 26} Z`, fill: C[r] }, g);
+    const w = t.length * 8.6 + 26;
+    el("rect", { x: PX(x) - w / 2, y: PY(3.66) - 19, width: w, height: 38, rx: 8, fill: F[r], stroke: C[r], "stroke-width": 1.5 }, g);
+    el("text", { x: PX(x), y: PY(3.66) + 5, "text-anchor": "middle", "font-size": 15, fill: C[r], "font-weight": 600 }, g, t);
+    oEl[k] = g;
+  });
+
+  // attention mask from the paper (rows attend to columns)
+  const ORDER = ["M", "Hold", "Hrec", "S", "R", "Qa", "Qs"];
+  const LAB = { M: "M", Hold: "H_old", Hrec: "H_rec", S: "S", R: "R", Qa: "Q_a", Qs: "Q_s" };
+  const MASK = [[1,0,0,0,0,0,0],[1,1,1,0,0,0,0],[1,0,1,0,0,0,0],[1,1,1,1,0,0,0],[0,0,1,0,1,0,0],[0,0,1,0,1,1,0],[1,1,1,1,0,0,1]];
+  const MS = document.getElementById("masksvg"), cs = 30, mx = 68, my = 64;
+  ORDER.forEach((c, j) => el("text", { x: mx + j * cs + cs / 2, y: my - 8, transform: `rotate(-60 ${mx + j * cs + cs / 2} ${my - 8})` }, MS, LAB[c]));
+  const rEl = {};
+  ORDER.forEach((r, i) => {
+    const g = el("g", { class: "row", "data-g": r }, MS);
+    el("text", { x: mx - 8, y: my + i * cs + cs / 2 + 4, "text-anchor": "end" }, g, LAB[r]);
+    MASK[i].forEach((v, j) => el("rect", { class: "cell" + (v ? " on" : ""), x: mx + j * cs + 2, y: my + i * cs + 2, width: cs - 4, height: cs - 4, rx: 3 }, g));
+    rEl[r] = g;
+  });
+
+  const NOTES = {
+    M: "<b>Morphology M.</b> The body's physical descriptor: 722 dimensionless values (31 joint slots × 23 features + 9 whole-body features). Nominal specs enter here; wear and payloads are inferred from the history.",
+    Hold: "<b>Older history H<sub>old</sub>.</b> Earlier steps of the 50-step proprioceptive history, every fifth frame. It reads morphology and all history. During pretraining an auxiliary decoder predicts the hidden randomization parameters from it, so the model learns to infer unobservable dynamics.",
+    Hrec: "<b>Recent history H<sub>recent</sub>.</b> The last ten steps of proprioception and actions. It reads only morphology and itself.",
+    S: "<b>Base state S.</b> The current, estimated base state. World-model role: it reads morphology and the full history.",
+    R: "<b>Reference R.</b> The motion to track. Action role: it reads only the recent history and itself.",
+    Qa: "<b>Action a<sub>t</sub>.</b> The action query Q<sub>a</sub> reads only the recent history and the reference, and the action head decodes a PD target for every joint slot. No token reads the queries, so nothing leaks from the world model into the policy. The exported policy runs in 3.2&nbsp;ms per step on one CPU core.",
+    Qs: "<b>Next state ŝ<sub>t+1</sub>.</b> The state query Q<sub>s</sub> embeds the action a<sub>t</sub> and reads morphology, the full 50-step history and the base state; the dynamics head predicts the resulting state change. This is the part refit on the target robot's data.",
+    V: "<b>Value V.</b> The value head reads the morphology descriptor and the pooled older history H<sub>old</sub>, the same dynamics-aware context the world model uses. It scores the end of every 32-step imagined rollout.",
+  };
+  const note = document.getElementById("wavnote");
+  const chips = [...document.querySelectorAll(".wavctl [data-sel]")];
+  const select = key => {
+    const rowKey = key === "V" ? null : key;
+    const reads = key === "V" ? ["M", "Hold"] : ORDER.filter((c, j) => MASK[ORDER.indexOf(key)][j]);
+    ORDER.forEach(g => {
+      gEl[g].classList.toggle("dim", !reads.includes(g) && g !== key);
+      gEl[g].classList.toggle("sel", g === key);
+      rEl[g].classList.toggle("sel", g === rowKey);
+      rEl[g].classList.toggle("dim", rowKey !== null && g !== rowKey);
+    });
+    Object.entries(oEl).forEach(([k, g]) => { g.style.opacity = (k === key || !(key in oEl)) ? 1 : 0.3; });
+    chips.forEach(c => c.setAttribute("aria-pressed", String(c.dataset.sel === key)));
+    note.innerHTML = NOTES[key];
+  };
+  chips.forEach(c => c.addEventListener("click", () => select(c.dataset.sel)));
+  ORDER.forEach(g => {
+    const go = () => select(g);
+    gEl[g].addEventListener("click", go);
+    gEl[g].addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    rEl[g].addEventListener("click", go);
+  });
+  select("Qa");
+
+  // build animation: transformer -> role lanes -> tokens -> outputs
+  const STAGES = ["One transformer shared by the world model, value and policy.",
+    "Three role lanes in every layer: context, world model and action, each with its own norms, attention projections and feed-forward weights.",
+    "Input tokens, coloured by role. Select one to see what it attends to.",
+    "Outputs: value from the context, action from the action query, next state from the state query."];
+  let timer = null;
+  document.getElementById("wav-build").addEventListener("click", () => {
+    clearInterval(timer);
+    ORDER.forEach(g => { gEl[g].classList.remove("dim", "sel"); rEl[g].classList.remove("dim", "sel"); });
+    Object.values(oEl).forEach(g => { g.style.opacity = 1; });
+    chips.forEach(c => c.setAttribute("aria-pressed", "false"));
+    let s = 0;
+    const step = () => {
+      W.classList.remove("build-0", "build-1", "build-2");
+      if (s < 3) W.classList.add("build-" + s);
+      note.innerHTML = STAGES[s];
+      if (++s > 3) clearInterval(timer);
+    };
+    step();
+    timer = setInterval(step, reduce ? 400 : 1600);
+  });
+
+
+  // ---------------------------------------------------------------- v3: real teaser respects reduced motion
+  const teaser = document.getElementById("teaser");
+  if (teaser && reduce) { teaser.removeAttribute("autoplay"); teaser.pause(); teaser.controls = true; }
+
+  // play/pause the non-lazy players (learning stepper, body picker) with visibility
+  const liveVis = new Map();
+  const watch = (v, onFirst) => {
+    if (!("IntersectionObserver" in window)) { onFirst && onFirst(); return; }
+    let first = true;
+    new IntersectionObserver(es => es.forEach(e => {
+      liveVis.set(v, e.isIntersecting);
+      if (e.isIntersecting) { if (first) { first = false; onFirst && onFirst(); } if (!reduce) v.play().catch(() => {}); }
+      else if (!v.paused) v.pause();
+    }), { rootMargin: "200px 0px" }).observe(v);
+  };
+  const isVis = v => liveVis.get(v) !== false;
+
+  // ---------------------------------------------------------------- v3: learning stepper (material clips; errors from the material README)
+  const LEARN = {
+    g1: { file: "g1_backflip", stages: [
+      ["00", "Before practice", "", "Falls.", true],
+      ["10", "Under 1 min", "practice", "Lands the flip · 8.7 cm mean error."],
+      ["20", "Later", "practice", "Lands · 6.8 cm mean error."],
+      ["30", "End of practice", "practice", "Lands · 6.3 cm mean error."]] },
+    n1: { file: "n1_dance", stages: [
+      ["00", "Before practice", "", "Falls (never seen in pretraining).", true],
+      ["10", "Early", "practice", "Completes the dance · 8.2 cm mean error."],
+      ["20", "Later", "practice", "Completes the dance."],
+      ["30", "About 10 min", "practice", "Completes the dance · 7.4 cm mean error."]] },
+  };
+  const lv = document.getElementById("learn-vid"), lst = document.getElementById("learn-stages");
+  const lnote = document.getElementById("learn-note"), llab = document.getElementById("learn-lab");
+  let run = "g1", stage = 0, started = false;
+  const showStage = (i, keepTime) => {
+    stage = i;
+    const R = LEARN[run], [k, t, , note, fail] = R.stages[i];
+    const tcur = keepTime ? lv.currentTime : 0;
+    lv.poster = `assets/poster/learn/${R.file}_${k}.jpg`;
+    if (started) {
+      lv.src = `assets/video/learn/${R.file}_${k}.mp4`;
+      lv.addEventListener("loadedmetadata", () => { try { lv.currentTime = Math.min(tcur, (lv.duration || 1) - 0.05); } catch (e) {} if (!reduce && isVis(lv)) lv.play().catch(() => {}); }, { once: true });
+    }
+    llab.textContent = t; llab.className = "lab" + (fail ? " b" : "");
+    lnote.textContent = note;
+    [...lst.children].forEach((b, j) => b.setAttribute("aria-checked", String(j === i)));
+  };
+  const buildStages = () => {
+    lst.innerHTML = "";
+    LEARN[run].stages.forEach(([k, t, sub, note, fail], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "stage" + (fail ? " fail" : ""); b.setAttribute("role", "radio");
+      b.innerHTML = `<span class="dot"></span><span class="t">${t}</span><span class="r">${sub}</span>`;
+      b.addEventListener("click", () => showStage(i, true));
+      lst.appendChild(b);
+    });
+    showStage(0, false);
+  };
+  document.querySelectorAll('#learn [role="tab"]').forEach(tb => tb.addEventListener("click", () => {
+    run = tb.dataset.run;
+    document.querySelectorAll('#learn [role="tab"]').forEach(x => x.setAttribute("aria-selected", String(x === tb)));
+    buildStages();
+  }));
+  buildStages();
+  if (reduce) lv.controls = true;
+  watch(lv, () => { started = true; showStage(stage, false); });
+
+  // ---------------------------------------------------------------- v3: practice curves (runs/adapt_controls_20261102, 3 seeds, trailing 5-attempt mean)
+  const CURVES = {"g1_backflip":{"title":"Unitree G1 \u00b7 backflip","variants":{"pre":{"label":"URA","mean":[0.0,0.0,0.0,0.0,6.7,13.3,20.0,26.7,26.7,26.7,33.3,33.3,40.0,60.0,66.7,73.3,80.0,80.0,73.3,73.3,73.3,80.0,80.0,80.0,80.0,73.3,66.7,66.7,60.0,53.3,53.3,60.0,46.7,46.7,53.3,60.0,60.0,80.0,93.3,100.0,100.0,100.0,100.0,93.3,93.3,93.3,93.3,93.3,100.0,100.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,20.0,20.0,40.0,60.0,60.0,60.0,80.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,60.0,40.0,40.0,20.0,40.0,40.0,40.0,40.0,40.0,40.0,60.0,80.0,100.0,100.0,100.0,100.0,80.0,80.0,80.0,80.0,80.0,100.0,100.0],"max":[0.0,0.0,0.0,0.0,20.0,20.0,40.0,60.0,60.0,80.0,80.0,60.0,60.0,80.0,80.0,80.0,100.0,80.0,80.0,80.0,80.0,100.0,100.0,100.0,100.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,60.0,60.0,80.0,80.0,80.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0],"last10":29,"of":30},"scratch":{"label":"World model reset","mean":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"max":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"last10":0,"of":30},"nowm":{"label":"World model frozen","mean":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,6.7,6.7,13.3,13.3,13.3,6.7,6.7,0.0,0.0,0.0,6.7,6.7,6.7,6.7,6.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"max":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,20.0,20.0,40.0,40.0,40.0,20.0,20.0,0.0,0.0,0.0,20.0,20.0,20.0,20.0,20.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"last10":0,"of":30},"simonly":{"label":"Simulator replicas only","mean":[0.0,0.0,0.0,0.0,0.0,6.7,6.7,6.7,6.7,6.7,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"max":[0.0,0.0,0.0,0.0,0.0,20.0,20.0,20.0,20.0,20.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"last10":0,"of":30}},"motion_seconds":7.8,"trials":50},"n1_jog":{"title":"Fourier N1 \u00b7 jog (unseen body)","variants":{"pre":{"label":"URA","mean":[0.0,0.0,0.0,0.0,0.0,0.0,6.7,13.3,20.0,40.0,53.3,60.0,73.3,86.7,86.7,86.7,93.3,93.3,93.3,86.7,93.3,86.7,80.0,73.3,80.0,73.3,80.0,86.7,93.3,93.3],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,20.0,20.0,20.0,40.0,60.0,60.0,60.0,80.0,80.0,80.0,80.0,80.0,80.0,80.0,60.0,60.0,60.0,60.0,80.0,80.0,80.0],"max":[0.0,0.0,0.0,0.0,0.0,0.0,20.0,40.0,40.0,60.0,80.0,80.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,100.0,80.0,80.0,100.0,80.0,100.0,100.0,100.0,100.0],"last10":26,"of":30},"scratch":{"label":"World model reset","mean":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"max":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"last10":0,"of":30},"nowm":{"label":"World model frozen","mean":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"max":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"last10":0,"of":30},"simonly":{"label":"Simulator replicas only","mean":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"min":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"max":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"last10":0,"of":30}},"motion_seconds":19.98,"trials":30}};
+  const VSTYLE = { pre: ["ura", ""], scratch: ["", "6 3"], nowm: ["", "2 3"], simonly: ["", "8 3 2 3"] };
+  const VCOL = { pre: "var(--after)", scratch: "var(--before)", nowm: "var(--wm)", simonly: "var(--ctx)" };
+  const drawCurve = (id, key, title) => {
+    const box = document.getElementById(id), S = box.querySelector("svg"), D = CURVES[key];
+    const n = D.trials, mins = t => t * D.motion_seconds / 60, T = mins(n);
+    const x0 = 44, x1 = 505, y0 = 220, y1 = 30;
+    const X = m => x0 + m / T * (x1 - x0), Y = v => y0 - v / 100 * (y0 - y1);
+    el("text", { class: "ctitle", x: x0, y: 16 }, S, title);
+    [0, 50, 100].forEach(v => { el("line", { class: "grid", x1: x0, x2: x1, y1: Y(v), y2: Y(v) }, S); el("text", { class: "tick", x: x0 - 8, y: Y(v) + 4, "text-anchor": "end" }, S, v + "%"); });
+    const step = T > 8 ? 2 : 1;
+    for (let m = 0; m <= T + 1e-6; m += step) el("text", { class: "tick", x: X(m), y: y0 + 18, "text-anchor": "middle" }, S, m);
+    el("text", { class: "tick", x: (x0 + x1) / 2, y: y0 + 36, "text-anchor": "middle" }, S, "minutes of practice on the robot");
+    const pts = arr => arr.map((v, i) => `${X(mins(i + 1)).toFixed(1)},${Y(v).toFixed(1)}`);
+    const P = D.variants.pre;
+    el("path", { class: "band", d: "M" + pts(P.max).join("L") + "L" + pts(P.min).reverse().join("L") + "Z" }, S);
+    ["simonly", "nowm", "scratch", "pre"].forEach(v => {
+      const [cls, dash] = VSTYLE[v];
+      el("path", { class: "ln " + cls, d: "M" + pts(D.variants[v].mean).join("L"), stroke: VCOL[v], "stroke-dasharray": dash }, S);
+    });
+    const cur = el("line", { class: "cursor", y1: y1, y2: y0, x1: -10, x2: -10 }, S);
+    const tipc = document.createElement("div"); tipc.className = "tip"; tipc.hidden = true; box.appendChild(tipc);
+    const hit = el("rect", { class: "hit", x: x0, y: y1, width: x1 - x0, height: y0 - y1 }, S);
+    hit.addEventListener("mousemove", ev => {
+      const r = S.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * 520;
+      const i = Math.max(0, Math.min(n - 1, Math.round((sx - x0) / (x1 - x0) * T / (D.motion_seconds / 60)) - 1));
+      cur.setAttribute("x1", X(mins(i + 1))); cur.setAttribute("x2", X(mins(i + 1)));
+      tipc.innerHTML = `<b>${mins(i + 1).toFixed(1)} min</b><br>` + ["pre", "scratch", "nowm", "simonly"].map(v => `${D.variants[v].label}: ${D.variants[v].mean[i].toFixed(0)}%`).join("<br>");
+      const br = box.getBoundingClientRect();
+      tipc.style.left = Math.min(ev.clientX - br.left + 12, br.width - 210) + "px"; tipc.style.top = (ev.clientY - br.top + 12) + "px"; tipc.hidden = false;
+    });
+    hit.addEventListener("mouseleave", () => { tipc.hidden = true; cur.setAttribute("x1", -10); cur.setAttribute("x2", -10); });
+  };
+  drawCurve("curve-g1", "g1_backflip", "Unitree G1 · backflip");
+  drawCurve("curve-n1", "n1_jog", "Fourier N1 · jog (never seen)");
+  document.getElementById("curve-legend").innerHTML =
+    `<span><i style="background: var(--after)"></i>URA</span>` +
+    ["scratch", "nowm", "simonly"].map(v => `<span><span class="dash" style="border-color: ${VCOL[v]}"></span>${CURVES.g1_backflip.variants[v].label}</span>`).join("");
+
+  // ---------------------------------------------------------------- v3: 61-body picker (material index: same weights, 6 s fast dance, mean error)
+  const BODIES = [["AgiBot-A3","AgiBot A3",13.8],["AgiBot-A3-Ultra","AgiBot A3 Ultra",14.1],["AgiBot-Lingxi-X2","AgiBot Lingxi X2",15.3],["Apptronik-Apollo","Apptronik Apollo",14.5],["Beijing-Dynamics-Sprite","Beijing Dynamics Sprite",12.0],["Berkeley-Humanoid-Lite","Berkeley Humanoid Lite",7.0],["Booster-K1","Booster K1",6.7],["Booster-T1","Booster T1",8.3],["Booster-T1-29-DoF","Booster T1 29 DoF",7.7],["Booster-T2","Booster T2",10.5],["BXI-Elf2","BXI Elf2",10.8],["BXI-Elf3","BXI Elf3",16.5],["Deep-Robotics-DR02-Pro","Deep Robotics DR02 Pro",11.9],["EngineAI-PM01","EngineAI PM01",9.5],["EngineAI-PM01-EDU","EngineAI PM01 EDU",9.1],["EngineAI-T800","EngineAI T800",15.4],["EngineAI-T800-Pro-25-DoF","EngineAI T800 Pro 25 DoF",17.3],["EngineAI-T800-Pro-43-DoF","EngineAI T800 Pro 43 DoF",19.2],["ergoCub","ergoCub",8.7],["Fourier-GR-1","Fourier GR 1",12.5],["Fourier-GR-1-T1","Fourier GR 1 T1",14.2],["Fourier-GR-2","Fourier GR 2",13.7],["Fourier-GR-3","Fourier GR 3",13.1],["Galbot-ET1","Galbot ET1",11.3],["HighTorque-Hi","HighTorque Hi",6.6],["HighTorque-Mini-Pi-Plus","HighTorque Mini Pi Plus",5.2],["Leju-Kuavo-S45","Leju Kuavo S45",14.9],["Leju-Kuavo-S52","Leju Kuavo S52",13.3],["Leju-Kuavo-S54","Leju Kuavo S54",11.1],["Leju-Roban-S14","Leju Roban S14",8.9],["Leju-Roban-S17","Leju Roban S17",8.6],["LimX-Luna","LimX Luna",8.8],["LimX-Oli-EDU","LimX Oli EDU",10.6],["LimX-TRON-2-A","LimX TRON 2 A",12.1],["LimX-TRON-2-B","LimX TRON 2 B",11.8],["Lumos-LUS2","Lumos LUS2",10.2],["MagicBot-Z1","MagicBot Z1",9.9],["Noetix-Bumi","Noetix Bumi",9.2],["Noetix-E1","Noetix E1",10.6],["Noetix-N2","Noetix N2",10.6],["PNDbotics-Adam-Lite","PNDbotics Adam Lite",18.8],["PrimeBot-Q1","PrimeBot Q1",7.0],["Roboparty-Origin","Roboparty Origin",12.6],["Roboparty-RP1-24-DoF","Roboparty RP1 24 DoF",11.3],["Roboparty-RP1-28-DoF","Roboparty RP1 28 DoF",11.5],["RobotEra-STAR1","RobotEra STAR1",13.5],["ROBOTIS-OP3","ROBOTIS OP3",7.0],["Stanford-Toddy","Stanford Toddy",4.6],["THMOS-MOS9","THMOS MOS9",7.2],["TienKung","TienKung",11.3],["TienKung-DEX","TienKung DEX",13.5],["Unitree-G1","Unitree G1",9.2],["Unitree-G1-PL","Unitree G1 PL",10.3],["Unitree-H1","Unitree H1",18.2],["Unitree-H1-2","Unitree H1 2",13.6],["Unitree-H2","Unitree H2",12.2],["Unitree-H2-Plus","Unitree H2 Plus",18.1],["Unitree-H2X","Unitree H2X",14.7],["Unitree-R1","Unitree R1",8.8],["Unitree-R1-Air","Unitree R1 Air",8.7],["XBot-L7","XBot L7",14.9]];
+  const pv = document.getElementById("pick-vid"), pcap = document.getElementById("pick-cap"), pg = document.getElementById("pick-grid");
+  let pickStarted = false, pickCur = BODIES.findIndex(b => b[0] === "Unitree-G1");
+  const pick = i => {
+    pickCur = i;
+    const [f, name, err] = BODIES[i];
+    pv.poster = `assets/poster/body/${f}.jpg`;
+    if (pickStarted) { pv.src = `assets/video/body/${f}.mp4`; if (!reduce && isVis(pv)) pv.play().catch(() => {}); }
+    pcap.innerHTML = `<b>${name}</b> · <span class="err">${err.toFixed(1)} cm mean error</span>`;
+    [...pg.children].forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
+  };
+  BODIES.forEach(([f, name], i) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "option"); b.title = name; b.setAttribute("aria-label", name);
+    b.innerHTML = `<img src="assets/poster/body/${f}.jpg" alt="" loading="lazy">`;
+    b.addEventListener("click", () => pick(i));
+    pg.appendChild(b);
+  });
+  pick(pickCur);
+  if (reduce) pv.controls = true;
+  watch(pv, () => { pickStarted = true; pick(pickCur); });
+
+  // ---------------------------------------------------------------- real-robot dance pairs (2-up before/after from the 12-06 takes)
+  const DANCES = [
+    ["et1_large", "ET1 \u00b7 Larger Than Life"], ["et1_happy", "ET1 \u00b7 Happy Worship"],
+    ["et1_wushu", "ET1 \u00b7 Wushu"], ["g1_wushu", "G1 \u00b7 Wushu"]];
+  const dvid = document.getElementById("dance-vid"), dchips = document.getElementById("dance-chips");
+  if (dvid && dchips) {
+    const narrow = window.matchMedia("(max-width: 734px)");  // phones stack the halves (portrait clip)
+    let dc = 0;
+    const set = i => {
+      dc = i;
+      const [k, name] = DANCES[i];
+      const suf = narrow.matches ? "_p" : "";
+      dvid.dataset.src = `assets/video/dance_${k}_ba${suf}.mp4`;
+      dvid.poster = `assets/poster/dance_${k}_ba${suf}.jpg`;
+      dvid.setAttribute("aria-label", `${name}: the same routine before and after URA on a real robot`);
+      if (dvid.getAttribute("src")) { dvid.src = dvid.dataset.src; if (!reduce && isVis(dvid)) dvid.play().catch(() => {}); }
+      [...dchips.children].forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
+      const on = dchips.children[i];
+      if (on && dchips.scrollWidth > dchips.clientWidth) { const cr = dchips.getBoundingClientRect(), orc = on.getBoundingClientRect(); dchips.scrollTo({ left: Math.max(0, dchips.scrollLeft + orc.left - cr.left - 12), behavior: reduce ? "auto" : "smooth" }); }
+    };
+    DANCES.forEach(([, name], i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.setAttribute("role", "tab"); b.textContent = name;
+      b.addEventListener("click", () => set(i));
+      dchips.appendChild(b);
+    });
+    set(0);
+    watch(dvid);
+    if (narrow.addEventListener) narrow.addEventListener("change", () => set(dc));
+  }
+
+  // ---------------------------------------------------------------- v3: world-model open-loop error on held-out real G1 walking (tools/wm_imag)
+  const WMERR = {"n_windows":6385,"n_segments":31,"pretrained_leg_joint_rmse_rad":[0.0,0.0097,0.0175,0.0234,0.0281,0.0321,0.0355,0.0385,0.0411,0.0433,0.0454,0.0472,0.0488,0.0504,0.0519,0.0534,0.055,0.0565,0.0581,0.0597,0.0613,0.0629,0.0646,0.0663,0.0681,0.0699,0.0718,0.0737,0.0756,0.0775,0.0794,0.0812,0.0831],"pretrained_root_xy_m":[0.0,0.0008,0.0016,0.0024,0.0032,0.0041,0.0049,0.0059,0.0068,0.0079,0.0091,0.0104,0.0119,0.0135,0.0152,0.017,0.0189,0.021,0.0231,0.0253,0.0277,0.0301,0.0327,0.0354,0.0383,0.0412,0.0444,0.0477,0.0512,0.0549,0.0587,0.0627,0.0669],"calibrated_leg_joint_rmse_rad":[0.0,0.0041,0.0064,0.0081,0.0094,0.0103,0.0112,0.0119,0.0125,0.0131,0.0136,0.0141,0.0145,0.0149,0.0154,0.0158,0.0161,0.0165,0.0169,0.0172,0.0176,0.0179,0.0183,0.0187,0.019,0.0194,0.0198,0.0202,0.0205,0.0209,0.0213,0.0216,0.022],"calibrated_root_xy_m":[0.0,0.0006,0.0009,0.0014,0.0018,0.0023,0.0028,0.0033,0.0039,0.0045,0.0051,0.0057,0.0063,0.007,0.0077,0.0084,0.0092,0.01,0.0108,0.0117,0.0126,0.0135,0.0144,0.0154,0.0165,0.0175,0.0186,0.0198,0.021,0.0222,0.0235,0.0248,0.0262]};
+  (() => {
+    const box = document.getElementById("wm-chart");
+    if (!box) return;
+    const S = box.querySelector("svg"), x0 = 52, x1 = 405, y0 = 240, y1 = 40, ymax = 0.09;
+    const X = k => x0 + k / 32 * (x1 - x0), Y = v => y0 - v / ymax * (y0 - y1);
+    el("text", { class: "ctitle", x: x0 - 40, y: 18 }, S, "Leg-joint prediction error (rad)");
+    [0, 0.03, 0.06, 0.09].forEach(v => { el("line", { class: "grid", x1: x0, x2: x1, y1: Y(v), y2: Y(v) }, S); el("text", { class: "tick", x: x0 - 8, y: Y(v) + 4, "text-anchor": "end" }, S, v.toFixed(2)); });
+    [0, 8, 16, 24, 32].forEach(k => el("text", { class: "tick", x: X(k), y: y0 + 18, "text-anchor": "middle" }, S, (k * 0.02).toFixed(2) + " s"));
+    el("text", { class: "tick", x: (x0 + x1) / 2, y: y0 + 38, "text-anchor": "middle" }, S, "time imagined ahead");
+    [["pretrained", "var(--before)", "before calibration"], ["calibrated", "var(--after)", "after calibration"]].forEach(([m, c, lab]) => {
+      const a = WMERR[m + "_leg_joint_rmse_rad"];
+      el("path", { class: "ln", stroke: c, "stroke-width": 2.6, d: "M" + a.map((v, k) => `${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join("L") }, S);
+      const last = a[a.length - 1];
+      el("text", { x: x1 - 2, y: Y(last) - 8, "text-anchor": "end", "font-size": 12.5, "font-weight": 600, fill: c }, S, `${lab} · ${last.toFixed(3)}`);
+    });
+  })();
+
+  // ---------------------------------------------------------------- v3: highlight the section in view in the nav
+  if ("IntersectionObserver" in window) {
+    const links = new Map([...document.querySelectorAll('.nav-in a[href^="#"]:not(.brand):not(.cta)')].map(a => [a.getAttribute("href").slice(1), a]));
+    const io2 = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => a.classList.remove("on"));
+      const a = links.get(e.target.id); if (a) { a.classList.add("on"); const nv = a.parentElement; if (nv.scrollWidth > nv.clientWidth) nv.scrollTo({ left: a.offsetLeft - nv.clientWidth / 2 + a.clientWidth / 2 }); }
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach((a, id) => { const s = document.getElementById(id); if (s) io2.observe(s); });
+  }
+
+  // ---------------------------------------------------------------- v4: one adaptation round, animated
+  // wide screens: the card pins and the round plays with scroll; phones: it loops while in view; reduced motion: end state
+  (() => {
+    const R = document.getElementById("round"); if (!R) return;
+    const card = document.getElementById("round-card"), S = document.getElementById("round-svg"), stageEl = R.querySelector(".round-stage");
+    const lis = [...document.querySelectorAll("#round-steps li")];
+    const nodes = [...S.querySelectorAll(".r-node")], arrows = [...S.querySelectorAll(".r-ar")];
+    const bot = document.getElementById("r-bot"), badge = document.getElementById("r-badge"), cams = [...S.querySelectorAll(".r-cam")];
+    const err = document.getElementById("r-err"), errv = document.getElementById("r-errv"), kk = document.getElementById("r-k"), gl = document.getElementById("r-gl");
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, a, par) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); par.appendChild(n); return n; };
+    const tiles = [], cells = [], wbars = [], w0 = [], w1 = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) tiles.push(mk("rect", { class: "r-tile", x: 38 + c * 28, y: 96 + r * 22, width: 24, height: 18, rx: 4 }, document.getElementById("r-tiles")));
+    for (let i = 0; i < 32; i++) cells.push(mk("rect", { class: "r-cell", x: (300 + i * 9.375).toFixed(2), y: 288, width: 7.4, height: 36, rx: 2.5 }, document.getElementById("r-cells")));
+    for (let i = 0; i < 12; i++) { w0.push(10 + ((i * 7) % 11) * 2.2); w1.push(10 + ((i * 5 + 3) % 11) * 2.4); wbars.push(mk("rect", { class: "r-wbar", x: 456 + i * 12, width: 8, rx: 2 }, document.getElementById("r-w"))); }
+    const pk = [0, 1, 2].map(() => mk("circle", { r: 4 }, document.getElementById("r-pk")));
+    const LAND = arrows.map(a => a.getAttribute("d")), GROUPS = ["rg-buf", "rg-bot", "rg-wm", "rg-im", "rg-pol"].map(id => document.getElementById(id));
+    const PORT = { vb: "0 0 400 730", g: { "rg-buf": [220, 10, 0.85, 20, 30], "rg-bot": [10, 10, 0.85, 20, 250], "rg-wm": [30, 250, 1, 280, 30], "rg-im": [30, 460, 1, 280, 240], "rg-pol": [30, 610, 1, 280, 390] },
+      a: ["M184 80 H214", "M305 158 V244", "M200 424 V454", "M366 558 C 396 574, 396 612, 376 628", "M26 665 H14 V238 H95 V228"], gl: [396, 598] };
+    const portrait = window.matchMedia("(max-width: 560px)");
+    let L = [];
+    arrows.forEach(a => { a.dataset.m = a.getAttribute("marker-end"); });
+    const layout = () => {
+      const P = portrait.matches;
+      S.setAttribute("viewBox", P ? PORT.vb : "0 0 640 520");
+      GROUPS.forEach(g => { const q = PORT.g[g.id]; if (P) g.setAttribute("transform", `translate(${q[0]} ${q[1]}) scale(${q[2]}) translate(${-q[3]} ${-q[4]})`); else g.removeAttribute("transform"); });
+      arrows.forEach((a, i) => a.setAttribute("d", P ? PORT.a[i] : LAND[i]));
+      gl.setAttribute("x", P ? PORT.gl[0] : 628); gl.setAttribute("y", P ? PORT.gl[1] : 372);
+      L = arrows.map(a => { const l = a.getTotalLength(); a.style.strokeDasharray = l; return l; });
+    };
+    layout();
+    const now = document.getElementById("round-now");
+    let nowK = -1;
+    const cl = v => Math.max(0, Math.min(1, v)), ease = v => v * v * (3 - 2 * v), lerp = (a, b, t) => a + (b - a) * t;
+    const draw = (i, f) => { const a = arrows[i]; a.style.strokeDashoffset = (L[i] * (1 - f)).toFixed(1); a.style.opacity = f > 0 ? 1 : 0; a.setAttribute("marker-end", f >= 1 ? a.dataset.m : "none"); };
+    const paint = (p, t) => {
+      const ph = Math.min(3, Math.floor(p)), f = p >= 4 ? 1 : p - ph, F = [0, 1, 2, 3].map(i => cl(p - i));
+      nodes.forEach(n => n.classList.toggle("on", +n.dataset.n <= ph));
+      if (ph !== nowK) { nowK = ph; const b = lis[ph].querySelector("button"); now.innerHTML = ["b", "span", "em"].map(t => b.querySelector(t).outerHTML).join(""); }
+      lis.forEach((li, i) => { li.classList.toggle("on", i === ph && p < 4); li.classList.toggle("done", i < ph || p >= 4); li.style.setProperty("--f", i < ph || p >= 4 ? 1 : i === ph ? f.toFixed(3) : 0); });
+      // 1 practise on the robot: cameras flash, rollouts fill the buffer
+      tiles.forEach((tl, i) => tl.classList.toggle("on", i < Math.floor(cl((F[0] - 0.15) / 0.75) * 24 + 1e-6)));
+      draw(0, cl((F[0] - 0.05) / 0.3));
+      cams.forEach((c, i) => c.classList.toggle("flash", p < 1 && ((t * 2.5 + i * 0.33) % 1) < 0.3));
+      // 2 refit the world model: error 0.083 -> 0.022 rad (held-out real G1 walk)
+      draw(1, cl(F[1] / 0.25));
+      const e = ease(cl((F[1] - 0.25) / 0.6)), v = lerp(0.083, 0.022, e);
+      err.setAttribute("width", (300 * v / 0.09).toFixed(1)); err.classList.toggle("post", e > 0.5); errv.textContent = v.toFixed(3) + " rad";
+      // 3 rehearse: 32 imagined steps, then the gradient reaches the policy and its weights move
+      draw(2, cl(F[2] / 0.18));
+      const k = Math.floor(cl((F[2] - 0.15) / 0.5) * 32 + 1e-6);
+      cells.forEach((c, i) => { c.classList.toggle("on", i < k); c.style.opacity = i < k ? (0.35 + 0.65 * (i + 1) / 32).toFixed(2) : ""; });
+      kk.textContent = k + " / 32";
+      const g = cl((F[2] - 0.68) / 0.22); draw(3, g); gl.style.opacity = g >= 1 ? 1 : 0;
+      const u = ease(cl((F[2] - 0.88) / 0.12));
+      wbars.forEach((b, i) => { const h = lerp(w0[i], w1[i], u) + (u > 0 && u < 1 ? 4 * Math.sin(t * 9 + i) : 0); b.setAttribute("y", (486 - h).toFixed(1)); b.setAttribute("height", h.toFixed(1)); });
+      // 4 new weights back to the robot, which now holds the motion
+      draw(4, cl(F[3] / 0.3));
+      const s = ease(cl((F[3] - 0.25) / 0.5)), post = s > 0.5;
+      bot.classList.toggle("post", post); badge.classList.toggle("post", post); badge.textContent = post ? "after" : "before";
+      const ang = lerp(9, 1.2, s) * Math.sin(t * 2.4) + (1 - s) * 3 * Math.sin(t * 5.3);
+      bot.setAttribute("transform", `rotate(${ang.toFixed(2)} 120 468)`);
+      const lane = p < 1 ? (F[0] > 0.35 ? 0 : -1) : p < 2 ? (F[1] > 0.25 && F[1] < 0.95 ? 1 : -1) : -1;
+      pk.forEach((c, i) => {
+        if (lane < 0) { c.style.opacity = 0; return; }
+        const q = (t * 0.9 + i / 3) % 1, pt = arrows[lane].getPointAtLength(q * L[lane]);
+        c.setAttribute("cx", pt.x.toFixed(1)); c.setAttribute("cy", pt.y.toFixed(1)); c.style.opacity = (1 - Math.abs(q - 0.5) * 1.4).toFixed(2);
+      });
+    };
+    const wide = window.matchMedia("(min-width: 900px) and (min-height: 620px)");
+    const navHeight = () => document.querySelector(".lab-nav")?.offsetHeight || 52;
+    const T = 3.4, HOLD = 2.6;
+    let mode = "static", t0 = performance.now(), vis = false, raf = 0;
+    const span = () => R.getBoundingClientRect().height - stageEl.offsetHeight;
+    const scrollP = () => {
+      const r = R.getBoundingClientRect(), sp = span();
+      card.style.setProperty("--rs", (0.94 + 0.06 * ease(cl(1 - (r.top - navHeight()) / (window.innerHeight * 0.6)))).toFixed(4));
+      return sp > 0 ? Math.min(4, cl((navHeight() - r.top) / sp) * 4.3) : 4;
+    };
+    const tick = now => {
+      raf = 0; if (!vis || mode === "static") return;
+      const p = mode === "scroll" ? scrollP() : Math.min(4, (((now - t0) / 1000) % (4 * T + HOLD)) / T);
+      paint(p, now / 1000);
+      raf = requestAnimationFrame(tick);
+    };
+    const start = () => { if (!raf && vis && mode !== "static") raf = requestAnimationFrame(tick); };
+    const setMode = () => {
+      mode = reduce ? "static" : wide.matches ? "scroll" : "clock";
+      R.classList.toggle("pin", mode === "scroll");
+      if (mode !== "scroll") card.style.removeProperty("--rs");
+      paint(mode === "static" ? 4 : 0, 0); start();
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; start(); }), { rootMargin: "100px 0px" }).observe(R);
+    else vis = true;
+    lis.forEach((li, i) => li.querySelector("button").addEventListener("click", () => {
+      if (mode === "clock") t0 = performance.now() - i * T * 1000;
+      else if (mode === "scroll") window.scrollTo({ top: window.scrollY + R.getBoundingClientRect().top - navHeight() + span() * (i + 0.12) / 4.3, behavior: reduce ? "auto" : "smooth" });
+    }));
+    if (wide.addEventListener) wide.addEventListener("change", setMode); else if (wide.addListener) wide.addListener(setMode);
+    const relayout = () => { layout(); setMode(); };
+    if (portrait.addEventListener) portrait.addEventListener("change", relayout); else if (portrait.addListener) portrait.addListener(relayout);
+    setMode();
+  })();
+
+
+  // The companion uses one compact navigation bar on phones.
+  (() => {
+    const nav = document.querySelector('.lab-nav'), menu = document.getElementById('lab-links');
+    const toggle = nav?.querySelector('.lab-toggle');
+    if (!toggle || !menu) return;
+    toggle.hidden = false;
+    const close = () => toggle.setAttribute('aria-expanded', 'false');
+    toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true')));
+    menu.addEventListener('click', close);
+    document.addEventListener('click', e => { if (!nav.contains(e.target)) close(); });
+    document.addEventListener('focusin', e => { if (!nav.contains(e.target)) close(); });
+    nav.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        close(); toggle.focus();
+      }
+    });
+    window.addEventListener('resize', () => { if (innerWidth > 734) close(); });
+  })();
+
+  // Use the same four measured results as the desktop SVG, with legible labels on small screens.
+  if (document.getElementById('engsvg')) {
+    const table = document.createElement('table');
+    table.className = 'engine-phone';
+    table.setAttribute('aria-label', 'Simulated tracking success before and after adaptation');
+    table.innerHTML = '<thead><tr><th>Controller</th><th>Before</th><th>After</th></tr></thead><tbody>' +
+      ENG.map(([name,before,after]) => `<tr><th scope="row">${name}</th><td>${before.toFixed(1)}%</td><td>${after.toFixed(1)}%</td></tr>`).join('') +
+      '</tbody>';
+    document.getElementById('engsvg').after(table);
+  }
+  document.querySelectorAll('#real .tbl table').forEach(table => {
+    const heads = [...table.querySelectorAll('thead th')];
+    table.querySelectorAll('tbody tr').forEach(row => {
+      [...row.cells].forEach((cell,i) => { cell.dataset.label = heads[i].textContent.replace(' ↓',''); });
+    });
+  });
+
+  // ---------------------------------------------------------------- v6: product-page motion
+  // 1) rise-and-fade reveal; 2) "Improve the policy by imagining" scene: pinned + scroll-driven on wide screens,
+  //    self-playing loop on phones / short windows, end state with reduced motion.
+  (() => {
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const seg = (p, a, b) => clamp((p - a) / (b - a));
+
+    if (!reduce && "IntersectionObserver" in window) {
+      const sel = ".head6, .statement .st-text, .sec6 figure, .stats6 > div, .eng6 .chart, .picker, .learn, .lim6 > div, .faq details, .endcard, #bodies .wide6, .imagwm-row > *";
+      const rvs = [...new Set([...document.querySelectorAll(sel)].filter(n => !n.closest(".hero6, .imx, .round")).concat([...document.querySelectorAll(".rv")]))];
+      document.documentElement.classList.add("rv6");
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+      rvs.forEach(n => {
+        const sib = [...n.parentElement.children].filter(c => c.matches(sel) || c.classList.contains("rv")), k = sib.indexOf(n);
+        if (k > 0) n.style.transitionDelay = Math.min(k, 4) * 90 + "ms";
+        n.classList.add("rv"); io.observe(n);
+      });
+    }
+
+    const X = document.getElementById("imx"); if (!X) return;
+    const card = document.getElementById("imx-card"), svgs = [...X.querySelectorAll(".imx-svg")];
+    const NS = "http://www.w3.org/2000/svg";
+    // 32 imagined steps: one row of slim cells in the wide SVG, an 8 x 4 grid in the tall one
+    svgs.forEach(svg => {
+      const g = svg.querySelector(".ix-cells"), tall = svg.classList.contains("v");
+      for (let i = 0; i < 32; i++) {
+        const r = document.createElementNS(NS, "rect");
+        if (tall) { r.setAttribute("x", 80 + (i % 8) * 32.5); r.setAttribute("y", 430 + Math.floor(i / 8) * 24); r.setAttribute("width", 27); r.setAttribute("height", 18); }
+        else { r.setAttribute("x", 655 + i * 9.84); r.setAttribute("y", 138); r.setAttribute("width", 8.2); r.setAttribute("height", 34); }
+        r.setAttribute("rx", 3); r.setAttribute("class", "ix-cell"); g.appendChild(r);
+      }
+    });
+    const parts = svgs.map(svg => {
+      const bp = svg.querySelector(".ix-bp"), L = bp.getTotalLength ? bp.getTotalLength() : 1200;
+      bp.style.strokeDasharray = L;
+      const tr = svg.querySelector(".ix-track");
+      return { nodes: [...svg.querySelectorAll(".ix-n")], cells: [...svg.querySelectorAll(".ix-cell")], k: svg.querySelector(".ix-k"),
+        fill: svg.querySelector(".ix-fill"), fw: +tr.getAttribute("width"), bp, L, bl: [...svg.querySelectorAll(".ix-bl")] };
+    });
+    // p in [0,1]: 0-.22 the card opens, then Now / Policy / World model light, 32 steps fill, value bar, backprop draws
+    function draw(p) {
+      const o = seg(p, 0, 0.22);
+      card.style.setProperty("--iy", (10 * (1 - o)).toFixed(2) + "%");
+      card.style.setProperty("--ix", (12 * (1 - o)).toFixed(2) + "%");
+      card.style.setProperty("--ir", (28 * (1 - o)).toFixed(1) + "px");
+      card.style.setProperty("--ho", seg(p, 0.06, 0.2).toFixed(3));
+      const on = [p >= 0.24, p >= 0.31, p >= 0.38, p >= 0.45, p >= 0.7];
+      const k = Math.round(32 * seg(p, 0.45, 0.68)), v = seg(p, 0.7, 0.78), b = seg(p, 0.79, 0.93);
+      parts.forEach(q => {
+        q.nodes.forEach(n => n.classList.toggle("on", on[+n.dataset.n]));
+        q.cells.forEach((c, i) => c.classList.toggle("on", i < k));
+        q.k.textContent = k + " / 32";
+        q.fill.setAttribute("width", (q.fw * 0.82 * v).toFixed(1));
+        q.bp.style.strokeDashoffset = (q.L * (1 - b)).toFixed(1);
+        q.bl.forEach(t => t.classList.toggle("on", b > 0.6));
+        q.bp.style.markerEnd = b > 0.97 ? "" : "none";
+      });
+    }
+    if (reduce) { draw(1); return; }
+    const mq = matchMedia("(min-width: 900px) and (min-height: 620px)");
+    let raf = 0, t0 = 0, vis = false;
+    function onScroll() {
+      if (!X.classList.contains("pin")) return;
+      const r = X.getBoundingClientRect(), span = r.height - (innerHeight - 52);
+      draw(clamp(-r.top / Math.max(1, span) * 1.08));
+    }
+    function loop(t) { // phones: open state, then build over 7 s, hold 2.5 s, repeat
+      if (!vis || X.classList.contains("pin")) { raf = 0; return; }
+      if (!t0) t0 = t;
+      const c = ((t - t0) / 1000) % 9.5;
+      draw(0.24 + 0.76 * clamp(c / 7)); raf = requestAnimationFrame(loop);
+    }
+    const io2 = new IntersectionObserver(es => es.forEach(e => { vis = e.isIntersecting; if (vis && !raf && !X.classList.contains("pin")) { t0 = 0; raf = requestAnimationFrame(loop); } }), { threshold: 0.25 });
+    function mode() {
+      X.classList.toggle("pin", mq.matches);
+      if (mq.matches) onScroll(); else { draw(0.24); if (vis && !raf) { t0 = 0; raf = requestAnimationFrame(loop); } }
+    }
+    mq.addEventListener ? mq.addEventListener("change", mode) : mq.addListener(mode);
+    addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    io2.observe(X); mode();
+  })();
+
+// Keep the three robot views on the same clock, independently of the grid above.
+(() => {
+  const strip = document.getElementById('agile-motion');
+  const video = strip.querySelector('video');
+  const alt = strip.querySelector('img');
+  const [toggle, replay] = strip.querySelectorAll('button');
+  const policy = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = policy.matches, onScreen = false, imageMode = false;
+  let attempt = 0, watchdog;
+  const screen = strip.querySelector('.agile-screen');
+  const visible = () => {
+    const rect = screen.getBoundingClientRect();
+    return rect.top < innerHeight && rect.bottom > 0;
+  };
+  const active = () => onScreen && !paused && !document.hidden;
+  function label(playing) {
+    toggle.textContent = playing ? 'Pause' : 'Play';
+    toggle.setAttribute('aria-label', toggle.textContent + ' agile motions');
+  }
+  function animateImage() {
+    imageMode = true;
+    clearTimeout(watchdog);
+    video.pause();
+    video.hidden = true;
+    alt.hidden = false;
+    if (active()) {
+      alt.src = alt.dataset.animated;
+      label(true);
+    } else {
+      alt.src = video.poster;
+      label(false);
+    }
+  }
+  function refresh(restart = false) {
+    const id = ++attempt;
+    clearTimeout(watchdog);
+    if (imageMode && !restart) { animateImage(); return; }
+    if (!active()) { video.pause(); label(false); return; }
+    if (restart) {
+      imageMode = false;
+      alt.hidden = true;
+      alt.removeAttribute('src');
+      video.hidden = false;
+      video.currentTime = 0;
+    }
+    video.muted = true;
+    // Some mobile browsers leave a pending play() request on a motionless poster.
+    const at = video.currentTime;
+    watchdog = setTimeout(() => {
+      if (id === attempt && active() && (video.paused || Math.abs(at-video.currentTime)<.02)) animateImage();
+    }, 1800);
+    video.play().then(() => {
+      if (id === attempt && !imageMode) label(true);
+    }).catch(() => {
+      if (id === attempt && active()) animateImage();
+    });
+  }
+  function flip() {
+    // The user can reach the controls before the observer delivers a deep link scroll.
+    onScreen = visible();
+    paused = imageMode ? !paused : !video.paused;
+    refresh();
+  }
+  toggle.onclick = flip;
+  strip.querySelector('.agile-screen').onclick = flip;
+  replay.onclick = () => { onScreen = visible(); paused = false; refresh(true); };
+  video.addEventListener('pause', () => { if (!imageMode && video.paused) label(false); });
+  video.addEventListener('error', () => { if (active()) animateImage(); });
+  document.addEventListener('visibilitychange', () => refresh());
+  policy.addEventListener('change', () => { paused = policy.matches; refresh(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      refresh();
+    }).observe(strip.querySelector('.agile-screen'));
+  } else { onScreen = true; refresh(); }
+})();
+
+// The source has seven 32-step windows captured at 50 Hz and replayed at 25 fps.
+// Frame 32 is the end of the first window, before the model resets.
+(() => {
+  const walk = document.querySelector('#wmWalk video');
+  const toggle = document.getElementById('walkToggle');
+  const freeze = document.getElementById('walkFreeze');
+  const note = document.getElementById('freezeNote');
+  let stopped = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loadWalk = () => { if (!walk.src) { walk.preload = "auto"; walk.src = walk.dataset.walk; walk.load() } };
+  const sync = () => { toggle.textContent = walk.paused ? 'Play walk' : 'Pause walk' };
+  const markFrozen = frozen => {
+    note.hidden = !frozen;
+    freeze.setAttribute('aria-pressed', String(frozen));
+  };
+  function playWalk() {
+    loadWalk();
+    stopped = false;
+    markFrozen(false);
+    walk.play().catch(sync);
+  }
+  walk.controls = false;
+  walk.onplay = walk.onpause = sync;
+  toggle.onclick = walk.onclick = () => {
+    if (walk.paused) playWalk();
+    else {stopped = true; walk.pause()}
+  };
+  freeze.onclick = () => {
+    if (!note.hidden) { playWalk(); return }
+    stopped = true;
+    walk.pause();
+    loadWalk();
+    const endWindow = () => {
+      if (!stopped) return;
+      walk.currentTime = (32 + .25) / 25;
+      markFrozen(true);
+    };
+    if (walk.readyState >= 1) endWindow();
+    else walk.addEventListener('loadedmetadata', endWindow, {once: true});
+  };
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      const e = entries[entries.length - 1];
+      if (e.isIntersecting && !stopped) playWalk();
+      else if (!e.isIntersecting) walk.pause();
+    }, {threshold: 0.1}).observe(walk);
+  } else if (!stopped) playWalk();
+})();
+
+  // ---------------------------------------------------------------- copy BibTeX
+  document.getElementById("copybib").addEventListener("click", e => {
+    const t = document.getElementById("bib").textContent, btn = e.currentTarget;
+    const done = () => { btn.textContent = "Copied"; setTimeout(() => { btn.textContent = "Copy BibTeX"; }, 1600); };
+    const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById("bib")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "Selected, press Ctrl+C"; };
+    try { navigator.clipboard.writeText(t).then(done, fallback); } catch (err) { fallback(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2284" height="1000" viewBox="0 0 2284 1000">
+  <title>URA</title>
+  <defs>
+    <linearGradient id="leg" gradientUnits="userSpaceOnUse" x1="1920" x2="2229" y1="0" y2="0">
+      <stop offset="0" stop-color="#15202e"/>
+      <stop offset=".12" stop-color="#15202e"/>
+      <stop offset="1" stop-color="#28a479"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="#15202e" stroke-width="108" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M55 55 V659 C55 837 169 945 334 945 C499 945 613 837 613 659 V55"/>
+    <path d="M873 945 V55 H1139 C1293 55 1395 153 1395 300 C1395 447 1293 545 1139 545 H873 M1114 545 L1397 945"/>
+    <path stroke="url(#leg)" stroke-width="106" d="M1581 946 L1858 106 Q1875 54 1905 54 Q1935 54 1952 106 L2229 946"/>
+  </g>
+</svg>

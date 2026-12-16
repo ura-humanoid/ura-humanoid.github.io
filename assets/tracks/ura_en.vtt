@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:01.450 --> 00:00:05.720
+What if a humanoid could keep learning
+after it leaves the simulator?
+
+00:00:07.270 --> 00:00:11.720
+A step can look perfect in simulation
+and falter on a real robot.
+
+00:00:12.070 --> 00:00:13.690
+Joints wear down.
+
+00:00:13.890 --> 00:00:16.450
+Extra weight can shift its balance.
+
+00:00:17.370 --> 00:00:19.820
+Engineers often retune the simulator,
+
+00:00:19.860 --> 00:00:22.790
+retrain the controller, and test again.
+
+00:00:23.080 --> 00:00:25.470
+With URA, just minutes of motion
+
+00:00:25.510 --> 00:00:28.320
+from the robot itself
+can guide the update.
+
+00:00:30.450 --> 00:00:33.840
+Pretrained across more than
+60 humanoid bodies,
+
+00:00:33.880 --> 00:00:37.250
+URA learns how this particular
+robot moves.
+
+00:00:37.430 --> 00:00:41.240
+Its world and value models
+predict and evaluate motions
+
+00:00:41.280 --> 00:00:43.290
+to improve the controller.
+
+00:00:45.550 --> 00:00:48.420
+Can a single walk improve other skills?
+
+00:00:49.090 --> 00:00:51.150
+On a G1 with worn joints,
+
+00:00:51.190 --> 00:00:54.430
+both GEAR-SONIC and ScaleBFM
+
+00:00:54.630 --> 00:00:59.460
+cut global tracking error by 21%
+across 10 other motions.
+
+00:01:01.330 --> 00:01:03.450
+A specialist benefits too.
+
+00:01:03.840 --> 00:01:05.770
+For one difficult dance,
+
+00:01:05.810 --> 00:01:07.660
+four minutes of real motion data
+
+00:01:07.700 --> 00:01:11.100
+reduced global tracking error by 69%.
+
+00:01:12.520 --> 00:01:15.780
+Here’s a different dance,
+captured on a real robot.
+
+00:01:16.520 --> 00:01:21.430
+After adaptation, the G1 completes
+the entire routine in one take.
+
+00:01:22.350 --> 00:01:24.650
+Across different bodies and controllers,
+
+00:01:24.690 --> 00:01:27.230
+learning continues after deployment.
