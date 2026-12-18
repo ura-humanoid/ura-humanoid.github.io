@@ -780,6 +780,15 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 /* v14: long affiliation names (8, Beijing Key Laboratory ...) wrap on narrow screens instead of overflowing */
 @media (max-width:734px){.aff-list span{white-space:normal}}
 @media (max-width:359px){.hero .byline.ext{display:none}}
+
+/* v17: gallery = a live 4 x 3 wall of takes (one video, no interaction), each tile labelled */
+#wall{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#06111a}
+#wallVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#recordings #takeList{position:absolute;inset:0;align-self:stretch;justify-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);max-height:none;overflow:visible;pointer-events:none}
+#recordings #takeList div{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(6px,.8vw,13px) clamp(8px,.9vw,14px);background:linear-gradient(to top,#06111aa8,#06111a00 34%);line-height:1.2}
+#recordings #takeList b{color:white;font:530 clamp(11px,.95vw,16px)/1.2 Tight;letter-spacing:-.01em;text-shadow:0 1px 3px #0008}
+#recordings #takeList small{color:#cfe0ea;margin-top:1px;font-size:clamp(9px,.7vw,12px);text-shadow:0 1px 3px #0008}
+@media(max-width:760px){#wall{border-radius:4px}#recordings #takeList small{display:none}#recordings #takeList b{font-size:9.5px}#recordings #takeList div{padding:4px 5px}}
 </style>
 </head>
 <body id="top">
@@ -804,7 +813,7 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <figure>
 <div class="legend"><span><i style="--c:var(--teal)"></i>Simulation</span><span><i style="--c:#ea782d"></i>Real · Before</span><span><i style="--c:#177de8"></i>Real · After URA</span></div>
 <video id="gapVideo" muted loop playsinline preload="none" data-loop="one_step" aria-label="Synchronized dodge step in simulation and on a real Unitree G1 before and after URA"></video>
-<figcaption><span>Unitree G1 · Synced at 1×</span><a class="more" href="#recordings" data-watch="g1_dodge_take">Full take · 0:54 <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a><button class="more" data-show="specialist">See the target <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></button></figcaption>
+<figcaption><span>Unitree G1 · Synced at 1×</span><button class="more" data-show="specialist">See the target <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></button></figcaption>
 </figure></div></section>
 <section id="method"><div class="wrap">
 <div class="eyebrow">How URA works</div>
@@ -875,7 +884,7 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <button data-replay="drift_samsara" aria-pressed="true"><b>From the first beat</b><span>Both start on the translucent reference. Before URA drifts away; after URA stays on it. Normal speed.</span></button>
 <button data-replay="dance_pair"><b>At the turn</b><span>The first replay pauses at the turn. The adapted G1 keeps going.</span></button>
 <button data-replay="full_dance"><b>Full dance</b><span>All 70.9 seconds at normal speed.</span></button>
-</div></div><a href="#recordings" data-watch="full_dance" class="more">Play with music <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a></div></section>
+</div></div></div></section>
 <section id="turn"><div class="wrap">
 <div class="eyebrow">The backflip</div>
 <div class="intro"><h2>Can it stick<br>the landing?</h2><p>The G1 lands on its back. After URA, it lands on its feet and stands up.</p></div>
@@ -919,16 +928,13 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <input type="range" id="timeline" aria-label="Video position" min="0" max="1000" value="0"><span id="time">0.0 / 5.0s</span>
 <button id="slow" aria-label="Toggle half playback speed">1×</button>
 <button id="expand" aria-label="Full screen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9V2H9M15 2H22V9M22 15V22H15M9 22H2V15"/></svg></button></div></div>
-<figcaption aria-live="polite"><div><b id="caseTitle"></b> <span id="desc"></span></div><a class="more" id="afterLink" href="#recordings">Watch after URA <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a></figcaption>
+<figcaption aria-live="polite"><div><b id="caseTitle"></b> <span id="desc"></span></div></figcaption>
 </figure></div></div></section>
 <section class="dark" id="recordings"><div class="wrap">
-<div class="eyebrow">After URA &nbsp; / &nbsp; Gallery</div>
-<div class="intro"><h2>Watch the full<br><em>performance.</em></h2><p>Play a camera recording or a real motion capture replay. Every clip runs at normal speed with music.</p></div>
-<div class="reelbar"><div id="reelTabs" role="group" aria-label="Choose recordings"><button aria-pressed="true">Full takes <span>5</span></button><button aria-pressed="false">Short clips <span>7</span></button></div><button id="playSet"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg> Play all <span>5</span></button></div>
-<div class="reelgrid"><figure>
-<div id="screen"><video playsinline controls preload="none" id="take" aria-label="After adaptation"></video><button aria-label="Play selected recording with music" id="startTake"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg></button></div>
-<figcaption aria-live="polite"><div id="reelType"></div><h3 id="reelTitle"></h3><p id="reelNote"></p></figcaption></figure>
-<div id="takeList" role="group" aria-label="After URA recordings"></div></div></div></section>
+<div class="eyebrow">Gallery</div>
+<div class="intro"><h2>More videos.<br><em>All after URA.</em></h2><p>Twelve takes on a real Unitree G1 or Galbot ET1, playing together.</p></div>
+<div id="wall"><video id="wallVideo" muted loop playsinline autoplay preload="none" aria-label="Twelve recordings after URA, playing together"></video><div id="takeList" aria-hidden="true"></div></div>
+</div></section>
 <section id="paper"><div class="wrap"><div class="eyebrow">Research &nbsp; / &nbsp; arXiv:2612.29055</div>
 <h2>URA: Universal <span style="white-space:nowrap">Real-World</span> Adaptation for Humanoid Motion Tracking in Minutes</h2>
 <div class="authors">
@@ -990,7 +996,7 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <dialog aria-label="URA film"><div><span id="filmLabel">URA</span><button aria-label="Close video" id="dismiss">×</button></div><video controls playsinline preload="none" aria-label="URA English film"></video><div class="endlinks"><button id="swap">Watch the short cut</button><a class="captionlink" download href="assets/tracks/ura_en.vtt">English captions ↓</a></div></dialog>
 <script>
 'use strict';
-const $=s=>document.querySelector(s),media={"stage0":["assets/poster/stage0.jpg","assets/video/stage0.mp4",1440,810],"stage1":["assets/poster/stage1.jpg","assets/video/stage1.mp4",630,1120],"ura_90_en":["assets/poster/ura_90_en.jpg","assets/video/ura_90_en.mp4",1920,1080],"ura_30_en":["assets/poster/ura_30_en.jpg","assets/video/ura_30_en.mp4",1120,630],"sim_real":["assets/poster/sim_real.jpg","assets/video/sim_real.mp4",1344,540],"specialist":["assets/poster/specialist.jpg","assets/video/specialist.mp4",1440,648],"specialist_pair":["assets/poster/specialist_pair.jpg","assets/video/specialist_pair.mp4",960,648],"real_headload_walk":["assets/poster/real_headload_walk.jpg","assets/video/real_headload_walk.mp4",900,800],"held":["assets/poster/held.jpg","assets/video/held.mp4",1160,560],"retest":["assets/poster/retest.jpg","assets/video/retest.mp4",1320,516],"real_calibration_round":["assets/poster/real_calibration_round.jpg","assets/video/real_calibration_round.mp4",1280,720],"bear":["assets/poster/bear.jpg","assets/video/bear.mp4",1200,522],"dance_pair":["assets/poster/dance_pair.jpg","assets/video/dance_pair.mp4",1280,720],"ghost":["assets/poster/ghost.jpg","assets/video/ghost.mp4",1200,676],"full_dance":["assets/poster/full_dance.jpg","assets/video/full_dance.mp4",1280,720],"grid_galbot-et1_air-kick":["assets/poster/grid_galbot-et1_air-kick.jpg","assets/video/grid_galbot-et1_air-kick.mp4",400,500],"grid_engineai-pm01_cartwheel":["assets/poster/grid_engineai-pm01_cartwheel.jpg","assets/video/grid_engineai-pm01_cartwheel.mp4",400,500],"grid_unitree-g1_griddy-dance":["assets/poster/grid_unitree-g1_griddy-dance.jpg","assets/video/grid_unitree-g1_griddy-dance.mp4",400,500],"grid_booster-t1_fancy-spin-b":["assets/poster/grid_booster-t1_fancy-spin-b.jpg","assets/video/grid_booster-t1_fancy-spin-b.mp4",400,500],"grid_unitree-h1_james-brown-dance":["assets/poster/grid_unitree-h1_james-brown-dance.jpg","assets/video/grid_unitree-h1_james-brown-dance.mp4",400,500],"dance_et1_large_ba":["assets/poster/dance_et1_large_ba.jpg","assets/video/dance_et1_large_ba.mp4",1200,600],"dance_et1_large_ba_p":["assets/poster/dance_et1_large_ba_p.jpg","assets/video/dance_et1_large_ba_p.mp4",600,1200],"dance_et1_happy_ba":["assets/poster/dance_et1_happy_ba.jpg","assets/video/dance_et1_happy_ba.mp4",1200,600],"dance_et1_happy_ba_p":["assets/poster/dance_et1_happy_ba_p.jpg","assets/video/dance_et1_happy_ba_p.mp4",600,1200],"dance_et1_wushu_ba":["assets/poster/dance_et1_wushu_ba.jpg","assets/video/dance_et1_wushu_ba.mp4",1200,600],"dance_et1_wushu_ba_p":["assets/poster/dance_et1_wushu_ba_p.jpg","assets/video/dance_et1_wushu_ba_p.mp4",600,1200],"dance_g1_wushu_ba":["assets/poster/dance_g1_wushu_ba.jpg","assets/video/dance_g1_wushu_ba.mp4",1200,600],"dance_g1_wushu_ba_p":["assets/poster/dance_g1_wushu_ba_p.jpg","assets/video/dance_g1_wushu_ba_p.mp4",600,1200],"one_step":["assets/poster/one_step.jpg","assets/video/one_step.mp4",1680,560],"lineup61":["assets/poster/lineup61.jpg","assets/video/lineup61.mp4",1440,724],"et1_dance_take":["assets/poster/et1_dance_take.jpg","assets/video/et1_dance_take.mp4",720,900],"g1_load_take":["assets/poster/g1_load_take.jpg","assets/video/g1_load_take.mp4",1120,630],"real_backflip_ba":["assets/poster/real_backflip_ba.jpg","assets/video/real_backflip_ba.mp4",1280,640],"drift_samsara":["assets/poster/drift_samsara.jpg","assets/video/drift_samsara.mp4",1280,720],"flip_g1_back":["assets/poster/flip_g1_back.jpg","assets/video/flip_g1_back.mp4",800,500],"unseen_elf2":["assets/poster/unseen_elf2.jpg","assets/video/unseen_elf2.mp4",800,500],"g1_dodge_take":["assets/poster/g1_dodge_take.jpg","assets/video/g1_dodge_take.mp4",1280,720],"samsara_full":["assets/poster/samsara_full.jpg","assets/video/samsara_full.mp4",1280,720],"kuailechongbai2_full":["assets/poster/kuailechongbai2_full.jpg","assets/video/kuailechongbai2_full.mp4",1280,720],"et1_pop":["assets/poster/et1_pop.jpg","assets/video/et1_pop.mp4",1280,720],"et1_happy":["assets/poster/et1_happy.jpg","assets/video/et1_happy.mp4",1280,720],"et1_breath":["assets/poster/et1_breath.jpg","assets/video/et1_breath.mp4",1280,720],"et1_wushu":["assets/poster/et1_wushu.jpg","assets/video/et1_wushu.mp4",1280,720],"g1_birthday":["assets/poster/g1_birthday.jpg","assets/video/g1_birthday.mp4",1280,720],"g1_wushu":["assets/poster/g1_wushu.jpg","assets/video/g1_wushu.mp4",1280,720]};
+const $=s=>document.querySelector(s),media={"stage0":["assets/poster/stage0.jpg","assets/video/stage0.mp4",1440,810],"stage1":["assets/poster/stage1.jpg","assets/video/stage1.mp4",630,1120],"ura_90_en":["assets/poster/ura_90_en.jpg","assets/video/ura_90_en.mp4",1920,1080],"ura_30_en":["assets/poster/ura_30_en.jpg","assets/video/ura_30_en.mp4",1120,630],"sim_real":["assets/poster/sim_real.jpg","assets/video/sim_real.mp4",1344,540],"specialist":["assets/poster/specialist.jpg","assets/video/specialist.mp4",1440,648],"specialist_pair":["assets/poster/specialist_pair.jpg","assets/video/specialist_pair.mp4",960,648],"real_headload_walk":["assets/poster/real_headload_walk.jpg","assets/video/real_headload_walk.mp4",900,800],"held":["assets/poster/held.jpg","assets/video/held.mp4",1160,560],"retest":["assets/poster/retest.jpg","assets/video/retest.mp4",1320,516],"real_calibration_round":["assets/poster/real_calibration_round.jpg","assets/video/real_calibration_round.mp4",1280,720],"bear":["assets/poster/bear.jpg","assets/video/bear.mp4",1200,522],"dance_pair":["assets/poster/dance_pair.jpg","assets/video/dance_pair.mp4",1280,720],"ghost":["assets/poster/ghost.jpg","assets/video/ghost.mp4",1200,676],"full_dance":["assets/poster/full_dance.jpg","assets/video/full_dance.mp4",1280,720],"grid_galbot-et1_air-kick":["assets/poster/grid_galbot-et1_air-kick.jpg","assets/video/grid_galbot-et1_air-kick.mp4",400,500],"grid_engineai-pm01_cartwheel":["assets/poster/grid_engineai-pm01_cartwheel.jpg","assets/video/grid_engineai-pm01_cartwheel.mp4",400,500],"grid_unitree-g1_griddy-dance":["assets/poster/grid_unitree-g1_griddy-dance.jpg","assets/video/grid_unitree-g1_griddy-dance.mp4",400,500],"grid_booster-t1_fancy-spin-b":["assets/poster/grid_booster-t1_fancy-spin-b.jpg","assets/video/grid_booster-t1_fancy-spin-b.mp4",400,500],"grid_unitree-h1_james-brown-dance":["assets/poster/grid_unitree-h1_james-brown-dance.jpg","assets/video/grid_unitree-h1_james-brown-dance.mp4",400,500],"dance_et1_large_ba":["assets/poster/dance_et1_large_ba.jpg","assets/video/dance_et1_large_ba.mp4",1200,600],"dance_et1_large_ba_p":["assets/poster/dance_et1_large_ba_p.jpg","assets/video/dance_et1_large_ba_p.mp4",600,1200],"dance_et1_happy_ba":["assets/poster/dance_et1_happy_ba.jpg","assets/video/dance_et1_happy_ba.mp4",1200,600],"dance_et1_happy_ba_p":["assets/poster/dance_et1_happy_ba_p.jpg","assets/video/dance_et1_happy_ba_p.mp4",600,1200],"dance_et1_wushu_ba":["assets/poster/dance_et1_wushu_ba.jpg","assets/video/dance_et1_wushu_ba.mp4",1200,600],"dance_et1_wushu_ba_p":["assets/poster/dance_et1_wushu_ba_p.jpg","assets/video/dance_et1_wushu_ba_p.mp4",600,1200],"dance_g1_wushu_ba":["assets/poster/dance_g1_wushu_ba.jpg","assets/video/dance_g1_wushu_ba.mp4",1200,600],"dance_g1_wushu_ba_p":["assets/poster/dance_g1_wushu_ba_p.jpg","assets/video/dance_g1_wushu_ba_p.mp4",600,1200],"one_step":["assets/poster/one_step.jpg","assets/video/one_step.mp4",1680,560],"lineup61":["assets/poster/lineup61.jpg","assets/video/lineup61.mp4",1440,724],"et1_dance_take":["assets/poster/et1_dance_take.jpg","assets/video/et1_dance_take.mp4",720,900],"g1_load_take":["assets/poster/g1_load_take.jpg","assets/video/g1_load_take.mp4",1120,630],"real_backflip_ba":["assets/poster/real_backflip_ba.jpg","assets/video/real_backflip_ba.mp4",1280,640],"drift_samsara":["assets/poster/drift_samsara.jpg","assets/video/drift_samsara.mp4",1280,720],"g1_session":["assets/poster/g1_session.jpg","assets/video/g1_session.mp4",1280,720],"et1_full_wushu_office":["assets/poster/et1_full_wushu_office.jpg","assets/video/et1_full_wushu_office.mp4",1920,1080],"et1_full_wushu":["assets/poster/et1_full_wushu.jpg","assets/video/et1_full_wushu.mp4",1920,1080],"et1_full_dance_a":["assets/poster/et1_full_dance_a.jpg","assets/video/et1_full_dance_a.mp4",1920,1080],"et1_full_dance_b":["assets/poster/et1_full_dance_b.jpg","assets/video/et1_full_dance_b.mp4",1920,1080],"et1_full_dance_c":["assets/poster/et1_full_dance_c.jpg","assets/video/et1_full_dance_c.mp4",1920,1080],"g1_full_wushu":["assets/poster/g1_full_wushu.jpg","assets/video/g1_full_wushu.mp4",1920,1080],"gallery_wall":["assets/poster/gallery_wall.jpg","assets/video/gallery_wall.mp4",1920,1080],"g1_full_samsara":["assets/poster/g1_full_samsara.jpg","assets/video/g1_full_samsara.mp4",1920,1080],"g1_full_happy":["assets/poster/g1_full_happy.jpg","assets/video/g1_full_happy.mp4",1920,1080],"g1_full_sugar":["assets/poster/g1_full_sugar.jpg","assets/video/g1_full_sugar.mp4",1920,1080],"g1_full_birthday":["assets/poster/g1_full_birthday.jpg","assets/video/g1_full_birthday.mp4",1920,1080],"flip_g1_back":["assets/poster/flip_g1_back.jpg","assets/video/flip_g1_back.mp4",800,500],"unseen_elf2":["assets/poster/unseen_elf2.jpg","assets/video/unseen_elf2.mp4",800,500],"g1_dodge_take":["assets/poster/g1_dodge_take.jpg","assets/video/g1_dodge_take.mp4",1280,720],"samsara_full":["assets/poster/samsara_full.jpg","assets/video/samsara_full.mp4",1280,720],"kuailechongbai2_full":["assets/poster/kuailechongbai2_full.jpg","assets/video/kuailechongbai2_full.mp4",1280,720],"et1_pop":["assets/poster/et1_pop.jpg","assets/video/et1_pop.mp4",1280,720],"et1_happy":["assets/poster/et1_happy.jpg","assets/video/et1_happy.mp4",1280,720],"et1_breath":["assets/poster/et1_breath.jpg","assets/video/et1_breath.mp4",1280,720],"et1_wushu":["assets/poster/et1_wushu.jpg","assets/video/et1_wushu.mp4",1280,720],"g1_birthday":["assets/poster/g1_birthday.jpg","assets/video/g1_birthday.mp4",1280,720],"g1_wushu":["assets/poster/g1_wushu.jpg","assets/video/g1_wushu.mp4",1280,720]};
 const cut=$('#stage video'),demo=$('#example'),modal=$('dialog'),film=$('dialog video'),roll=$('#roll'),pause=$('#pause'),slider=$('#timeline'),slow=$('#slow'),low=matchMedia('(prefers-reduced-motion: reduce)'),portrait=matchMedia('(max-width:760px) and (orientation:portrait),(max-width:610px)');
 const playIcon='<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg>',pauseIcon='<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor"><path d="M3 2H6V14H3Z M10 2H13V14H10Z"/></svg>';
 let manual=false,shown=false,stopped=low.matches,which=0,raf=0,dragging=false;
@@ -1007,7 +1013,7 @@ function resetRoll(){manual=false;cut.pause();cut.muted=true;roll.querySelector(
 window.addEventListener('scroll',()=>{if(manual)resetRoll();if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
 window.addEventListener('resize',paint);
 cut.ontimeupdate=()=>{if(manual&&!raf)paint()};
-roll.onclick=()=>{if(!cut.paused){cut.pause();roll.querySelector('span').textContent='Resume opening';roll.querySelector('b').innerHTML=playIcon;return}if(cut.ended||cut.currentTime>4.53)cut.currentTime=0;manual=true;take.pause();cut.muted=false;cut.play().then(()=>{roll.querySelector('span').textContent='Pause opening';roll.querySelector('b').innerHTML=pauseIcon}).catch(resetRoll)};
+roll.onclick=()=>{if(!cut.paused){cut.pause();roll.querySelector('span').textContent='Resume opening';roll.querySelector('b').innerHTML=playIcon;return}if(cut.ended||cut.currentTime>4.53)cut.currentTime=0;manual=true;cut.muted=false;cut.play().then(()=>{roll.querySelector('span').textContent='Pause opening';roll.querySelector('b').innerHTML=pauseIcon}).catch(resetRoll)};
 cut.onended=()=>{roll.querySelector('span').textContent='Replay opening';roll.querySelector('b').innerHTML=playIcon;setTimeout(()=>{if(manual&&cut.ended){resetRoll();paint()}},1500)};
 const ref=['Reference','#0a9789'],before=['Before','#ea782d'],after=['After URA','#1a81ed'];
 const blue='#177de8', teal='#078f80', orange='#eb7322';
@@ -1117,7 +1123,7 @@ function pick(i,j=0,fromUser=false){
 }
 let variation=0;
 function record(i,j,user){
- variation=j;setLink(groups[i][1][j][0]);
+ variation=j;
  let [key,,labels,title,note,desc]=groups[i][1][j];
  const stacked=mobile.matches&&key.endsWith('_ba');
  if(stacked){key+='_p';labels=[['Top · Before',orange],['Bottom · After URA',blue]]}
@@ -1173,97 +1179,17 @@ function chooseSim(i,user){
  if(user){load(v);v.play().catch(()=>{})}
 }
 sims.forEach(([,name],i)=>tab('#simtabs',name,()=>chooseSim(i,true)));
-// Each entry is linked to the original speed take. Only the selected source can load.
-const reel=[
- ['g1_dodge_take','Quick turn','Unitree G1','Camera','0:54','At 0:35, the G1 turns and keeps its footing.'],
- ['et1_dance_take','ET1 dance','Galbot ET1','Camera','0:18','Deep bends, wide arm swings and a return to the opening pose.'],
- ['full_dance','Sugar','Unitree G1','Motion capture','1:11','After a fall at 26.5 seconds, the adapted G1 finishes in one take.'],
- ['samsara_full','Samsara','Unitree G1','Motion capture','1:09','Three resets became one continuous take. Average drift fell from 1.04 to 0.42 m.'],
- ['kuailechongbai2_full','Happy Worship','Unitree G1','Motion capture','1:16','Two falls before URA. Afterward the G1 finishes the dance, though it drifts farther.'],
- ['g1_load_take','Bear head','Unitree G1','Camera','0:14','The G1 turns and sidesteps under the extra weight.'],
- ['et1_pop','Larger Than Life','Galbot ET1','Camera','0:08','Follow the change in height as the ET1 opens its arms and steps to the side.'],
- ['et1_happy','Happy Worship','Galbot ET1','Camera','0:04','The ET1 keeps time with a quick sequence of overhead arm movements.'],
- ['et1_wushu','Wushu','Galbot ET1','Camera','0:07','Watch the weight transfer into a wide stance.'],
- ['g1_wushu','Wushu','Unitree G1','Camera','0:05','The G1 extends its arms and turns while moving across the floor.'],
- ['et1_breath','Deep Breath','Galbot ET1','Camera','0:05','A short passage with a quick overhead reach and a change of direction.'],
- ['g1_birthday','Happy Birthday','Unitree G1','Camera','0:04','A close view of the final bow.']
-];
-const take=$('#take'),listBox=$('#takeList'),playSet=$('#playSet'),startTake=$('#startTake');
-let selection=-1,inQueue=false;
-const setIndex=i=>i<5?0:1;
-const itemsFor=i=>setIndex(i)?reel.slice(5):reel.slice(0,5);
-function queue(state){
- inQueue=state;
- playSet.innerHTML=state?pauseIcon+' Stop playlist':playIcon+' Play all <span>'+itemsFor(selection).length+'</span>';
- playSet.setAttribute('aria-pressed',state);
-}
-function openTake(i,play=false,sequence=false){
- if(i<0||i>=reel.length)return;
- const cat=setIndex(i), [key,title,body,kind,,note]=reel[i];
- if(selection<0||setIndex(selection)!==cat){
-  listBox.replaceChildren();mark('#reelTabs button',cat);
-  itemsFor(i).forEach(([k,t,r,src,sec],j)=>{
-   const n=cat?j+5:j;
-   const b=tab('#takeList','',()=>{openTake(n,true);if(mobile.matches)$('#screen').scrollIntoView({block:'center',behavior:'instant'})});
-   b.innerHTML='<img loading="lazy" alt="" src="'+media[k][0]+'"><span><b>'+t+'</b><small>'+r+' · '+src+'</small></span><time>'+sec+'</time>';
-  });
-  listBox.scrollTop=0;
- }
- selection=i;queue(sequence);take.pause();mark('#takeList button',cat?i-5:i);
- const active=listBox.querySelector('[aria-pressed=true]');
- if(active&&sequence&&listBox.scrollHeight>listBox.clientHeight){
-  const d=active.getBoundingClientRect().top-listBox.getBoundingClientRect().top;
-  if(d<0||d+active.offsetHeight>listBox.clientHeight)listBox.scrollTop+=d;
- }
- take.poster=media[key][0];take.src=media[key][1];take.load();
- take.setAttribute('aria-label',title+' · '+body+' after adaptation');
- $('#reelTitle').textContent=title;
- $('#reelType').textContent=body+'   /   '+(kind==='Camera'?'Camera footage':'Real motion capture · 3D replay')+'   /   1×';
- $('#reelNote').textContent=note;
- startTake.hidden=false;
- if(play)take.play().catch(()=>{if(selection===i)queue(false)});
-}
-take.onplaying=()=>{cut.pause();film.pause();startTake.hidden=true};
-take.onpause=()=>{if(!take.currentTime)startTake.hidden=false};
-take.onended=()=>{
- if(inQueue&&selection+1<reel.length&&setIndex(selection+1)===setIndex(selection)){
-   openTake(selection+1,true,true);
- }else{queue(false);startTake.hidden=false}
-};
-startTake.onclick=()=>take.play().catch(()=>{});
-playSet.onclick=()=>{
- if(inQueue){queue(false);take.pause();return}
- openTake(setIndex(selection)?5:0,true,true);
-};
-$$('#reelTabs button').forEach((b,i)=>b.onclick=()=>{if(setIndex(selection)!==i)openTake(i?5:0)});
-const afterLink=$('#afterLink');
-function setLink(key){
- const id={specialist:'g1_dodge_take',sim_real:'g1_dodge_take',bear:'g1_load_take',dance_et1_large_ba:'et1_pop',dance_et1_happy_ba:'et1_happy',dance_et1_wushu_ba:'et1_wushu',dance_g1_wushu_ba:'g1_wushu'}[key];
- afterLink.hidden=!id;afterLink.dataset.watch=id||'';
- afterLink.innerHTML=(id==='g1_dodge_take'?'Full take':'Play with music')+' <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg>';
-}
-function destination(key,play){
- const i=reel.findIndex(r=>r[0]===key);
- if(i===-1)return;
- openTake(i,play);$('#screen').scrollIntoView({block:'center',behavior:'instant'})
-}
-document.addEventListener('click',ev=>{
- const a=ev.target.closest('a[data-watch]');if(!a)return;
- ev.preventDefault();const key=a.dataset.watch;
- try{history.pushState(null,'','#take-'+key)}catch{}
- destination(key,true)
-});
-function takeRoute(){
- const hash=location.hash;
- if(hash.startsWith('#take-'))destination(hash.slice(6),false);
-}
-openTake(0);
-window.addEventListener('hashchange',takeRoute);
-window.addEventListener('load',takeRoute);
+// v17: the gallery is one 4 x 3 wall of takes after URA. Nothing to click; labels name each tile.
+const wall=[["g1_full_wushu", "Wushu", "Unitree G1"], ["et1_full_dance_a", "Larger Than Life", "Galbot ET1"], ["g1_full_happy", "Happy Worship", "Unitree G1"], ["et1_full_wushu", "Wushu I", "Galbot ET1"], ["et1_full_dance_c", "Happy Worship", "Galbot ET1"], ["g1_full_sugar", "Sugar", "Unitree G1"], ["et1_full_wushu_office", "Wushu II", "Galbot ET1"], ["g1_full_samsara", "Samsara", "Unitree G1"], ["g1_dodge_take", "Quick turn", "Unitree G1"], ["et1_full_dance_b", "Deep Breath", "Galbot ET1"], ["g1_full_birthday", "Happy Birthday", "Unitree G1"], ["g1_load_take", "Bear head", "Unitree G1"]];
+const listBox=$('#takeList');
+wall.forEach(([,t,r])=>{const d=document.createElement('div');d.innerHTML='<b>'+t+'</b><small>'+r+'</small>';listBox.append(d)});
+// The wall loads when it comes near the screen and plays only while visible.
+const wallVideo=$('#wallVideo');wallVideo.poster=media.gallery_wall[0];
 new IntersectionObserver(items=>{
- if(!items[0].isIntersecting&&!take.paused&&!document.fullscreenElement)take.pause();
-}).observe($('#screen'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)take.pause()});
+ const on=items[0].isIntersecting;
+ if(on&&!wallVideo.src){wallVideo.src=media.gallery_wall[1];wallVideo.load()}
+ if(on)wallVideo.play().catch(()=>{});else wallVideo.pause();
+},{rootMargin:'200px 0px'}).observe($('#wall'));
 
 pick(0);refreshLoops();capture(0);chooseSim(0);
 mobile.addEventListener('change',()=>{refreshLoops();record(which,variation,false);run()});
@@ -1282,7 +1208,7 @@ for (const btn of dataButtons) btn.addEventListener('click', () => {
 let shortFilm=false;
 function watch(short=false,autoplay=true){
  shortFilm=short;
- cut.pause();take.pause();
+ cut.pause();
  if(manual){roll.querySelector('span').textContent='Resume opening';roll.querySelector('b').innerHTML=playIcon}
  if(!modal.open)modal.showModal();
  document.documentElement.style.overflow='hidden';run();
