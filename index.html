@@ -779,6 +779,7 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 
 /* v14: long affiliation names (8, Beijing Key Laboratory ...) wrap on narrow screens instead of overflowing */
 @media (max-width:734px){.aff-list span{white-space:normal}}
+@media (max-width:359px){.hero .byline.ext{display:none}}
 </style>
 </head>
 <body id="top">
@@ -790,7 +791,7 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <div class="hero"><div class="eyebrow">URA &nbsp; / &nbsp; Universal Real-World Adaptation</div>
 <h1>Train in simulation.<br><em>Learn from the robot.</em></h1>
 <p>URA learns from 60+ simulated humanoids. With <strong>5–10 minutes</strong> of real motion, it can improve an existing controller without retuning the simulator.</p>
-<div class="btns"><button id="watch" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg> Watch the film <small>1:30</small></button><a class="byline" href="#paper">Paper &amp; authors <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a></div></div>
+<div class="btns"><button id="watch" aria-haspopup="dialog"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg> Watch the film <small>1:30</small></button><a class="byline" href="#paper">Paper &amp; authors <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a><a class="byline ext" href="https://arxiv.org/abs/2612.29055" target="_blank" rel="noopener">arXiv ↗</a></div></div>
 <div class="foot"><button id="roll"><b><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg></b><span>Play intro with sound</span></button><div class="stamp">Galbot ET1 <i></i> 3D choreography</div></div>
 <div class="filmline"><i></i></div>
 </header>
@@ -928,7 +929,7 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <div id="screen"><video playsinline controls preload="none" id="take" aria-label="After adaptation"></video><button aria-label="Play selected recording with music" id="startTake"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg></button></div>
 <figcaption aria-live="polite"><div id="reelType"></div><h3 id="reelTitle"></h3><p id="reelNote"></p></figcaption></figure>
 <div id="takeList" role="group" aria-label="After URA recordings"></div></div></div></section>
-<section id="paper"><div class="wrap"><div class="eyebrow">Research &nbsp; / &nbsp; Paper and arXiv coming soon</div>
+<section id="paper"><div class="wrap"><div class="eyebrow">Research &nbsp; / &nbsp; arXiv:2612.29055</div>
 <h2>URA: Universal <span style="white-space:nowrap">Real-World</span> Adaptation for Humanoid Motion Tracking in Minutes</h2>
 <div class="authors">
       <p class="au-list">
@@ -975,13 +976,14 @@ dialog{width:min(1200px,96vw,151svh);max-height:98svh}
 <li><b>Heavy unseen bodies remain hard.</b> In simulation, TALOS and Atlas reach only 3–8 successful jogs out of 30.</li>
 <li><b>The real backflip is a single qualitative example.</b> We report no success rate for it.</li></ul>
 <a class="more" href="lab.html#faq">Limits &amp; FAQ <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a></details>
-<details class="cite"><summary>Cite URA · BibTeX</summary><pre id="bib">@misc{ura2026,
-  title  = {URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes},
-  author = {Haozhe Jia and Yufan Zhou and Chunlin Peng and Youcheng Fan and Yuan Zhang and Boyu Yue and Haofei Lu and Chenghuai Lin and Yuxuan Ma and Xudong Xu and Jilong Wang and Li Yi and He Wang},
-  year   = {2026}
+<details class="cite"><summary>Cite URA · BibTeX</summary><pre id="bib">@article{jia2026ura,
+  title   = {URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes},
+  author  = {Haozhe Jia and Yufan Zhou and Chunlin Peng and Youcheng Fan and Yuan Zhang and Boyu Yue and Haofei Lu and Chenghuai Lin and Yuxuan Ma and Xudong Xu and Jilong Wang and Li Yi and He Wang},
+  journal = {arXiv preprint arXiv:2612.29055},
+  year    = {2026}
 }</pre><button type="button" id="copybib">Copy BibTeX</button></details>
 </div>
-<div class="paperlinks"><a class="jump" href="lab.html">Explore the experiments <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a><button id="filmShort"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg> &nbsp; 30-second film</button><a href="assets/tracks/narration_en.txt">English transcript <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a></div>
+<div class="paperlinks"><a class="jump" href="https://arxiv.org/abs/2612.29055" target="_blank" rel="noopener">Read on arXiv <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a><a href="https://arxiv.org/pdf/2612.29055" target="_blank" rel="noopener">PDF <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a><a href="lab.html">Explore the experiments <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a><button id="filmShort"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 2.25Q3 .85 4.4 1.55L14 7.22Q15.4 8 14 8.78L4.4 14.45Q3 15.15 3 13.75Z"/></svg> &nbsp; 30-second film</button><a href="assets/tracks/narration_en.txt">English transcript <svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8H14M8 2L14 8 8 14"/></svg></a></div>
 </div></section>
 </main>
 <footer><a class="brand" href="#top"><img src="assets/logos/ura.svg" alt="URA"><i></i><img src="assets/logos/01-galbot.png" alt="Galbot"></a><a href="#top">Back to top ↑</a></footer>
